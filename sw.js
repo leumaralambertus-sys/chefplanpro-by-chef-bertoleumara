@@ -1,5 +1,5 @@
 /* ChefPlan Pro — service worker: tampilan aplikasi disimpan di HP (cepat dibuka); data selalu diambil dari server. */
-const C = 'chefplan-pro-v9';
+const C = 'chefplan-pro-v10';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
