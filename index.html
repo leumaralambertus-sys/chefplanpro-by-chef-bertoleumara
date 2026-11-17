@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123F8C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ChefPlan Pro</title>
+<!-- Tema.html — ChefPlan Pro Design System. Satu-satunya tempat warna & komponen. -->
+<style>
+/* ==========================================================================
+   CHEFPLAN PRO — DESIGN SYSTEM (satu-satunya sumber warna dan komponen)
+   Palet resmi dari logo. Semua halaman memakai variabel di bawah ini.
+   Jangan menulis kode warna (#xxxxxx) langsung di file lain; pakai variabel.
+   ========================================================================== */
+:root{
+  /* palet resmi */
+  --royal:#123F8C;      /* Primary Royal Blue: header, tombol utama, judul */
+  --orange:#F36B21;     /* Chef Orange: aksi, indikator aktif, nilai aktual */
+  --golden:#FDB813;     /* Golden Yellow: perhatian, pending, ikon aksen */
+  --cloud:#F4F7FC;      /* Cloud White: latar halaman */
+  --slate:#243650;      /* Slate Navy: teks utama */
+  --silver:#E8EDF5;     /* Soft Silver: garis, latar sekunder */
+  --white:#FFFFFF;      /* Pure White: kartu, form */
+  /* turunan */
+  --royal-dk:#0D2F6B;--royal-lt:#E3ECFA;--orange-lt:#FFE7D9;--golden-lt:#FFF3D1;
+  --mut:#5B6B86;        /* teks pendukung (Slate Navy lebih lembut) */
+  --ok:#15803D;--ok-lt:#E8F6EE;--bad:#D92D20;--bad-lt:#FDECEA;--warn:#B45F00;--warn-lt:#FFF6DB;
+  --sun:#FFF1C7;        /* baris hari Minggu */
+  --shadow:0 2px 10px rgba(36,54,80,.07);--shadow-up:0 -4px 16px rgba(18,63,140,.08);
+  --r:14px;--r-sm:10px;
+  /* nama lama (kode lama masih memakainya, jangan dihapus) */
+  --navy:var(--royal);--blue:var(--royal);--gold:var(--golden);--bg:var(--cloud);--card:var(--white);--line:var(--silver);--tx:var(--slate);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Inter,Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:var(--cloud);font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit}
+h1,h2,h3,h4{font-weight:700}
+small{font-size:12.5px}
+
+/* ---------- halaman pembuka ---------- */
+#splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#1B55B5 0%,var(--royal) 58%,var(--royal-dk) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;z-index:50}
+#splash img{width:min(84vw,380px);height:auto;background:transparent;margin-bottom:18px}
+#splash .btn{max-width:320px}
+#splash #btnMulai{background:var(--orange);color:#fff}
+#splash #btnSet,#splash #btnInstal{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75)}
+#splash p{margin:22px 0 0;color:#C9D8F2;font-size:12.5px}
+
+/* ---------- kerangka aplikasi ---------- */
+#app{display:none;height:100%;flex-direction:column}
+header{background:var(--royal);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(18,63,140,.3)}
+header h2{margin:0;font-size:18px;font-weight:700;flex:1;color:#fff;line-height:1.2}
+#sub{font-size:12.5px;color:#C9D8F2;margin-top:1px;line-height:1.2;font-weight:400}
+header button{background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+header button:active{background:rgba(255,255,255,.14)}
+.mark{width:38px;height:38px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.mark:empty{display:none}.mark img{width:30px;height:auto;display:block}
+#bell.ada::after{content:'';position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--orange);border:2px solid var(--royal)}
+main{flex:1;overflow-y:auto;padding:14px 14px 96px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--silver);display:flex;padding:0 4px env(safe-area-inset-bottom);z-index:20;box-shadow:var(--shadow-up)}
+nav button{flex:1;position:relative;border:0;background:none;padding:9px 0 7px;color:var(--mut);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;transition:color .15s}
+nav button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.7;transition:opacity .15s}
+nav button.on{color:var(--royal);font-weight:700}
+nav button.on i{filter:none;opacity:1}
+nav button.on::before{content:'';position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--orange)}
+nav button:active{background:var(--cloud)}
+
+/* ---------- kartu & ringkasan ---------- */
+.card{background:#fff;border:1px solid var(--silver);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--royal)}
+.card.tap{cursor:pointer}.card.tap:active{background:var(--cloud)}
+.hero{background:var(--royal);color:#fff;border:0;box-shadow:0 6px 18px rgba(18,63,140,.28)}.hero h3{color:var(--golden)}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--golden))}
+.note{border-radius:12px;padding:12px;margin-bottom:12px;font-size:13.5px;border:1px solid}
+.note.warn{background:var(--warn-lt);border-color:#F6D66B;color:var(--slate)}
+.note.ok{background:var(--ok-lt);border-color:#BFE3CE;color:var(--slate)}
+.note.bad{background:var(--bad-lt);border-color:#F5B7B1;color:var(--slate)}
+.card.note{box-shadow:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--silver);border-radius:var(--r);padding:14px 10px;text-align:center;font-weight:600;color:var(--royal);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tile i{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;font-style:normal;font-size:24px;margin:0;background:var(--golden-lt)}
+.tile:nth-child(3n+2) i{background:var(--orange-lt)}.tile:nth-child(3n) i{background:var(--royal-lt)}
+.tile:active{transform:scale(.98);box-shadow:0 1px 4px rgba(36,54,80,.1)}
+.katgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kat{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--silver);border-radius:12px;padding:10px;cursor:pointer;transition:transform .12s}
+.kat:active{transform:scale(.98);background:var(--cloud)}
+.kat .ki{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--golden-lt);font-size:22px;flex:none}
+.kat:nth-child(4n+2) .ki{background:var(--royal-lt)}.kat:nth-child(4n+3) .ki{background:var(--orange-lt)}
+.kat small{display:block;color:var(--mut);font-size:12.5px;line-height:1.2}.kat b{display:block;font-size:22px;color:var(--royal);line-height:1.15}
+.kattot{margin-top:10px;text-align:center;font-size:12.5px;color:var(--mut)}
+
+/* ---------- tombol ---------- */
+.btn{display:block;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--royal);color:#fff;font-weight:700;margin-top:8px;padding:10px;cursor:pointer;transition:filter .12s,transform .08s,opacity .12s;text-align:center}
+.btn:active{transform:scale(.985);filter:brightness(.9)}
+@media (hover:hover){.btn:hover{filter:brightness(1.08)}.tile:hover,.kat:hover{box-shadow:0 4px 14px rgba(36,54,80,.12)}}
+.btn.alt{background:#fff;color:var(--royal);border:1.5px solid var(--royal)}
+.btn.act,.btn.gold{background:var(--orange);color:#fff}
+.btn.warn{background:var(--golden);color:var(--slate)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{display:inline-block;width:auto;min-height:40px;padding:6px 14px;margin:4px 4px 0 0}
+.btn:disabled,.btn.loading{opacity:.55;pointer-events:none}
+.btn.loading::after{content:'';display:inline-block;width:14px;height:14px;margin-left:8px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px}
+
+/* ---------- formulir ---------- */
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--silver);border-radius:var(--r-sm);padding:8px 10px;background:#fff;color:var(--slate);box-shadow:inset 0 1px 2px rgba(36,54,80,.06);transition:border-color .15s,box-shadow .15s}
+select{max-width:100%;text-overflow:ellipsis}
+input::placeholder,textarea::placeholder{color:#94A3B8}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--royal);box-shadow:0 0 0 3px rgba(243,107,33,.2)}
+input:disabled,select:disabled{background:var(--cloud);color:var(--mut)}
+input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;accent-color:var(--royal);box-shadow:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2>*{min-width:0}input[type=date],input[type=time],input[type=month]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+
+/* ---------- tab, badge, tabel ---------- */
+.tabs{display:flex;gap:4px;margin-bottom:10px;background:var(--silver);padding:4px;border-radius:12px}
+.tabs button{flex:1;position:relative;border:0;background:transparent;border-radius:9px;padding:9px 4px;font-weight:600;font-size:13.5px;color:var(--slate);min-height:40px;transition:background .15s,color .15s}
+.tabs button.on{background:var(--royal);color:#fff}
+.tabs button.on::after{content:'';position:absolute;left:32%;right:32%;bottom:3px;height:3px;border-radius:3px;background:var(--orange)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;background:var(--mut)}
+.b-VALID{background:var(--ok)}.b-PERINGATAN{background:var(--golden);color:var(--slate)}.b-TIDAK{background:var(--bad)}
+.hero .badge{border:0}
+.wrap{overflow-x:auto;border:1px solid var(--silver);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+th{background:var(--royal);color:#fff;padding:9px 6px;text-align:left;position:sticky;top:0;font-weight:600}
+td{border-top:1px solid var(--silver);padding:8px 6px;vertical-align:top}
+tr:nth-child(even) td{background:var(--cloud)}
+tr.sun td{background:var(--sun)}tr.tot td{background:var(--royal-lt);font-weight:700;color:var(--royal)}tr.tap{cursor:pointer}
+td.d{white-space:nowrap;font-weight:700;color:var(--royal)}td.d small{display:block;color:var(--mut);font-weight:500}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mut)}.dot.VALID{background:var(--ok)}.dot.PERINGATAN{background:var(--golden)}.dot.TIDAK{background:var(--bad)}
+.it{display:block;line-height:1.35}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty b{display:block;color:var(--royal);margin-bottom:6px;font-size:16px}
+.list li{margin:4px 0}ul.list{padding-left:18px;margin:6px 0}
+details>summary{cursor:pointer;font-weight:700;color:var(--royal);padding:2px 0}
+
+/* ---------- daftar menu, lembar bawah, notifikasi ---------- */
+.meal{border-top:1px solid var(--silver);padding-top:10px;margin-top:10px}.meal h4{margin:0 0 4px;color:var(--royal)}
+.menuitem{display:flex;gap:12px;align-items:center;padding:12px 6px;border-top:1px solid var(--silver);cursor:pointer;border-radius:10px}.menuitem:first-child{border-top:0}
+.menuitem:active{background:var(--cloud)}
+.menuitem i{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--royal-lt);font-style:normal;font-size:21px;flex:none}
+.menuitem:nth-child(3n+1) i{background:var(--golden-lt)}.menuitem:nth-child(3n+2) i{background:var(--orange-lt)}
+.menuitem b{color:var(--royal)}.menuitem small{display:block;color:var(--mut)}
+#sheetBg{position:fixed;inset:0;background:rgba(18,32,60,.5);display:none;z-index:40;align-items:flex-end}
+#sheet{background:#fff;width:100%;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-top:4px solid var(--orange)}
+#sheet h3{color:var(--royal);margin:0 0 6px}
+#sheet .x{float:right;border:0;background:none;font-size:26px;color:var(--mut);width:40px;height:40px;margin:-8px -8px 0 0}
+#load{position:fixed;inset:0;background:rgba(244,247,252,.82);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:60;color:var(--royal);font-weight:600}
+.sp{width:42px;height:42px;border:5px solid var(--silver);border-top-color:var(--royal);border-radius:50%;animation:r 1s linear infinite;margin-bottom:10px}@keyframes r{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--slate);color:#fff;padding:12px 14px;border-radius:12px;display:none;z-index:70;font-size:14px;box-shadow:0 8px 22px rgba(36,54,80,.3)}#toast.err{background:var(--bad)}#toast.ok{background:var(--ok)}
+.ttl{flex:1;min-width:0}.ttl h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img id="logoImg" alt="ChefPlan Pro — Plan Smart. Cook Better. Lead Stronger. by Chef Berto Leumara" width="520" height="547">
+  <button class="btn" id="btnMulai">Mulai</button>
+  <button class="btn alt" id="btnSet">Pengaturan</button>
+  <p>Versi 1.0.0 · Created &amp; Developed by Chef Berto Leumara</p>
+</div>
+
+<div id="app">
+  <header>
+    <button id="hl" aria-label="Menu">☰</button>
+    <span class="mark" id="mark"></span>
+    <div class="ttl"><h2 id="title">ChefPlan Pro</h2><div id="sub">by Chef Berto Leumara</div></div>
+    <button id="bell" aria-label="Notifikasi: buka Validasi Rotasi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+  </header>
+  <main id="view"></main>
+  <nav id="nav">
+    <button data-p="beranda"><i>🏠</i>Beranda</button>
+    <button data-p="rotasi"><i>🗓️</i>Rotasi</button>
+    <button data-p="resep"><i>📖</i>Resep</button>
+    <button data-p="bahan"><i>🧾</i>Bahan</button>
+    <button data-p="lainnya"><i>⋯</i>Lainnya</button>
+  </nav>
+</div>
+
+<div id="sheetBg"><div id="sheet"></div></div>
+<div id="load"><div class="sp"></div><span id="loadMsg">Memuat...</span></div>
+<div id="toast"></div>
+
+<script>
+/* ChefPlan Pro - logo berwarna (halaman Pengaturan). Jangan diubah. Tempel utuh sampai tanda penutup di baris paling bawah. */
+window.LOGO = 'data:image/webp;base64,' + [
+'UklGRsB0AABXRUJQVlA4WAoAAAAQAAAABwIAIgIAQUxQSMAxAAARb6CgbRsWj0L/IiJOthQFwpuiuG0bR9p/7JTr946ICeD5jv2x',
+'mY0biopiijmWbKyVExGpABzs0IgSaLrY47P9jtvG/3eGTZS2jex0KQBd0iWALukRQNdUAUyvApgmO0UAnTg9BOT0RkC76bEJyOmx',
+'TUBOj2UCK6VHnHdRY5vXPyPOeb1ec4ZzzvaN6L9EyXbrtjmoo9iWHfABEgTBfoD/Z9set6227ZxhleQbGLrHogFaSrcETHpxBDC9',
+'2AKYuootgKmrJAS0qtMIKOVesVdMgOlOlgUoPcsRAclOlwawlOZYM8AtSmKbOf6Z6zyvi3IWbt/1h4j+U5AkOWwjFSN4IR0tdTeA',
+'AagFPyD+xUjWrN12w407Nq21zM2WRz6bc6EtzvFXdq4yMfb137qAi/PEeuNy7bfAEOfJqFlffdMFnlQuNCiZX4AvD0RMyV0t8CMH',
+'ombkGRf8STn2N8ADoBL/G+ABUImZjjtVPABKUbORbYEaKVpG80fqoEquNhk/gDo5xVzsA4VUoqYi1VIJjJj/NQCApJnIgWLKlpGo',
+'qQbOMxHjoBwnaiDq6oFrTHl1Dr/82GMvvnuM67nHjHh99YJVkt+68ZHfeBcDXl89g3Df7/7NfG/XGPV6hUW7bh8z/g0YZp3K8DpO',
+'ZGn3MP03KpZRWKAX5VzrupP24nuMskJxOcEZRf+KJmFSYbh2D3mJG+tux1+F/sVYN2eA4ByfSv5E3WwOjhKM+R6zmoSWXebwTRU7',
+'XHmCITM9P1eBnktGck1miL9lqWgr10RPa+pDc58THzaQY1YIIOhbMtBStUsI9ZeYzuntZa1RioF02R7Pkn7Ntu3bN62ydMrGR146',
+'Nj19+OVd61dooHQrU/x7aodj6wveCJdz+PHNlh6x7/4O6T7O/gvSwUywGVzZrUTe2P4zdch1vwIhcwHNLcuotnQ046mofjPdiGG1',
+'U3YAypp7Mf0L+JKC0jZs+tzyuFhr3ngT/NEnVMos+JSrNBat9PuAaEftil6l6d+hINSK70LAOZryxRvgl/4Awr8+P5DQEj+Bb+Kd',
+'tjdcjmqI9xXUVQAxcN8ypqFvcFkEHIlaBv9yroa39HvUh3z0mxnxZ1BATDl5UCB3aDfVrSxE570BkNAK33dmkl9dBQWtLE9cFfQH',
+'wIJmMwe/79BamlJCUa9XiAaSSKnVyyyooBLIAA+g0bdt3rc4x6enq4HXEVYeZ/+uHZu23fPiHABoKitgkvPKqzvX9Qq7d9sLczLD',
+'gW4KOU+ul7vkXkY7D+kqz+vAGZgdPe8GuU21yArZpb+h2zmipzyv2yziRHkjwIymGQ+vRSmL/4jOldLS3RcxY5tdwRn304z+9aGO',
+'bm76jyul6oENmePMhxBfkbO9BsgBwSXsyFY0qCKVIiqOpPVp5/kYO6jhWIGQ5p+1zbi6edpUcwTsmVJADo97iqJgWVQznz6Vr946',
+'EYxsU7WW7Qk9M2G1hjzOcPgds5CFUtIvRVhRzkrYSbkhOwu5DAO8Syzk5EN2zaGhwLpG3pgJ2fs1tK9N6OAN1nDQHZLO3seKFJTC',
+'HrIIVyZrjfD+ZrWxZs2EK4CQp5o4p40k2slw3V2XysfyjPtDzTy+d9PxjMv1zCr0iC7uHOh8GvS0l9fFjc0wBdcnGAOv7erhxlSY',
+'pgS7yWnlmh6i2rkwOWYHAWGQ5Rgm9fDJgRBdoYS8Ee4YVhg7wEFerCalh92NhfDEkOwmM1bT0EJO1HJ4QgdHgRmrWQz1V4Wv/VMt',
+'gjIyBujg2J3thmYc+Jze3+Ws2yM6cEt6Orx8LsnvOD5BVAer1a6QpdeMyBsfaFaYDuL5sZCl11QsRtgkGVry6DAQtiyrBGMy6A4t',
+'EyGZDtIuCrlur2kgnDsZErfgB1/ZT0vY8BxapsKxUsu4CJzV8YIGFioz4YgfLXFTAekQVr/RyAGTQbrkAxpguINZJqAHvqNaYSg0',
+'V9ofnTIjNT7dBmUc+AyR9BuMug/K2mAKuyV8V4AY1fp9GvBPR0L0PuWQzmrAP53o+PBVSsGZpHkNMK78GEvAp8mY6/YFDaxX852/',
+'0fvsZ9PVKv/WuBBiSQO7/tkwrNmd3t4125dxiNG3poFNvkxoQqlLPjyThgbimCk3LM3fIhfsrrxcs1uhjmeHLIyYpr93zQ2PvHvs',
+'eBzXqGLpYG+nLwxTPxmus4iVXEkLe3xDHc0CHchlOYdjIWYhJGkPDZIIL3ASQkK2z5iiV2m8/t8vhAacdIiF6J1hXhpWT4jJQigK',
+'P0/Sz5uouvRwYmAoRO908Zb0UT3kBJY6PQ2ZmXg3q4nTI0theGOKpMiLbo3p4tjE79TTu3H7vY8+tiKjN25eZSlcpAzxRoDBUDMO',
+'QXUBe+ujn86hi/Hq4Zd2rmbn2JB08wrdE2rSuMukkA0vzAHw/qMClup5IInyJqq4Nk6W9injuk9cHzGp+9b7d9CLvImqYoWbRVAe',
+'x9vyCfgT50nqF7tFMshzigpC6PTwSOpNFwB8/7La3/MkwizGgEaOGA8r4NpfQYk4t0aw/u3HK2kqPkIUmtiS49tJtN9wQZWUz+J/',
+'eozXM52IENp4Ay7ze9vXoFK6uOs06OP5KwURXji14/jzUdO/gFLi7ChujJch1i90edA60wClFNibOyVm9ngi9IgagJJBMdsEtfQQ',
+'afK8noY2ZVmEGVb9lCPsP9kCtTgR9pZ/nDdXD2mANOByB5M7VT9gmJ0AVELvDuZbQ5OtdXGAD05tLtAM8Bq8YumASSDkbAZ3uaCa',
+'suyU+Hg+q5HnzCpyLiJ5TsGD7Xwc9PHcbunk01xTuQ3/svQ3EIBEpbt9PD9IjE16IAukHLjAkkjtbUEAjLGXaRDjhXf71BOedKUj',
+'u89fu3bjPW/PgV+pesRlRqiWaQq8b3YiumAcAhHn8OM7Nq/qbcvG7Y+885tLzi9ZnsPGaZVhoQ1pBPDK/ptWkSP6xkeOEfPLIk3F',
+'4tl8XB9MKP/tyfXMic0b3UuwT81cxruOCY1IXS2vnugrwucW+Ien4oLltSZ0Ql7pq1f49Ce3xKSrj7sXdXUVYlkdB04QfoV/7eat',
+'ixJ6Ieuq4gEFiwr2tWyxWuUaoRn5QtFtFwsR2LVPcMI5TlQ32A0lj7OECOzqRFhhktOEdiTn+qdykgjwehlrlVa09IN43//vJwV6',
+'lDLGWqUlhI7kJ9+PQHOCh+VrE+MSoSVSdZ/vBnuGLs65Fiw9IdLNzniIGoMRzrUc9m8MZPOicqJQyD41V0c7N6mIVpViSif3ppKr',
+'c7IItwSyn/uaWnv53M/1KBowDrcEsq9/u6XWjF0f11RLmw8h7Lu/peovFviiL073zHOEFmXjve8cmwuIcWBwDcNx7xK6FHtPMKQ4',
+'n3GiEj+AfhH5YPgBGJyHDFCmJMfyaCKI425I7AaH05AooSn5AhgUkWixKckBh4TEQUIZLRPka3cgbpkp+QH8/InvwZDkgcO53L2j',
+'uLFINX19RjT0TzSwAKATNy1/AQ6XCqMQ1PZYyTIsqQbTJTEsPzJfMwzB3FS0DEvOZX6jWUk3AYMO09lRFgnzYNeAw4PIEnbIjHwJ',
+'CJzNqyyMGJG/+MqXF3Ydhk3InS6LS7BgjhF/ZFr+bsoBGOSHar+0HEGCOUbE5mWLOAksmMMmbhS+AhZnY3v/RuQDYHE14rK1jMgz',
+'wOJpC3PZTMge3h8sRjCXzYTc6frzS8U+MCHZFvhbpGZaJiTT5D1ORrMLDUi66fMPip/AgKQbwOISIfMhmAhFj6vQxEgjoSaV+DY0',
+'I86ApH4BFrcLhBkwH2nm40HLqKTr7NNVJiXTYB8wMymZJvsTBiSCpFC3uH/VYOQYYck7+Q8D/rjNknjIBRYXC4Q7nzIVzoVCkmdd',
+'3ycts62KZSZeO1FIvOH/dFW2BRVhIpz7kYjcR8xz5zH00QQTkYXymYhf/jWweCpCPIyEvSvq0y93rrSIh2I0LNc2ed/R7pykw1I2',
+'GA+1wPcRuztbYDhs3p90brXwxnHBcKS+AQbSII06LIbj2gZwuD8iUN4AMBwPt3y8ijkshiPFcsic+yLkrn8gJHR626/A4FXy3P0E',
+'mA37ORdojlxgCYops7GBMw9Vbo4I0Slo+69Vbo0IYVTSjFcrt9C/2TKm+thd9Kv7d0YYuk1HzMY+F3COP3GGxRio3wSImY1l4pXN',
+'FnO2Nh6z8nvv3eT5POPV511oY7ZbUt9NH35i1/nrIn5ctg5A85L62IUOIK537L1NADD8j63fApgee+VTKFEzkwP4G4C84bERzP2y',
+'vfdYzPTYd/8KkDQ79t7fPGcETc6GF+YAzI699a0WgNlJ7f0OAEzPjwB/A9D8m4DGv8tQp2K55iD6T30Sf3v9OKqAmC6pc37kWEyw',
+'mCIY8lCjVNYly5zKylAJkhanTxY9TBL0e1iiVNYlCzgV4ZEWp57TrL6WJUhyxqainjezhr0s4gywbDXJifs4Fqc9+oTQ8BtOXDAq',
+'sBL18mdWvzqIcqkQ9BvliD7JHqu63t+On42cDpirVj1Uj58sJPloTtbvCDLVfl316uJUn7IkMt9Vq9W2JtXjWt3VsNes3bi2Lb2E',
+'Ll5BR9PeNWs3tWUdoctGjyq4yr1ejVdZ4m8C+a///JMf+/oXPzuUMCb+zpF2mZ09rnd72hSmdKNHTlS+veOCh4gf0t4CRbVIBjwy',
+'qLrBGiq2p6cAdGWldq9FkvPyO8UcRLIZ/DADerLS1D2fzlWPH74lijPupVtxCzbRLdx7RxG56fxVjNSASPCbqqOY3LjOCpyHf5M3',
+'pC8K3FTGQWJMCJtK+7gvIrPUAckcrNSpA2cG/D0fASZXMcoWV8sSmvWQJgA4ECW28ssdlmkCABcH+vgacDmHLltUbRlcmUEhsiRQ',
+'IFLGisGzBKScEiBfUgVw4oGaSg7PZMrTwGneBmp5rTR4ajRlKzD2ASljIkhTmZEb8L2EEJPArZyUlP/UKRmIHZEnlGkBLV1Bmsqi',
+'l9IJnlRHBpBE/Z2B4GkxKAWYxse/BGIqDbz15jkM+/d3ghjzgs+hZYwV+Oib8pZtOIjqqEiZcBwquL8TOGnACbQ9azz68LINBlEd',
+'I1LXZjfrZKe46FkWw51zhTGBmkq/2uogVK2z6GL7Ox1TZ8XOeB+dhse99LTN8b6DB2+z17Owf+ezd3efgOWz9e6T+m9vby+S7Vlc',
+'SXHb9kgLsFLM0/5O6pF33nt8vRDC3uSR1Z5j+1KDkPDoY7vWM5iUPLIV5W74RqJMK/9IAmHrC59Nv7d7NU0G8x1vvvGR36ghbRKZ',
+'Qu7yaHTkRAL7OW99OvdbEvWqK7VdtXqkPSihBplDzXuR9Hceann0uBKph37CK7Lf9BTgqQjJFN6Nl+VeQxjBsy70yMPDJy54i8f3',
+'9K+02t3gZ5kegZvKM/JAGuN6tU9bnCzfIu1+1KQaQVSoCInXQZJTkZkK9YqwAhYsFKwbx4i2jQiRR+ruA2y0uxarlNu53s2lki00',
+'JQbxsmH2XkAfPwMmV3PmyDF6UJqRYPg7e0DGiU7I3gumHeo+n0exSKx6XQRE+X1Y98ziPsy5vBG9QJo2jKBlW4N2qy62Y5/wtBw5',
+'MeSJaXJSgvZ30mitDEzJxcC0Q0dcJ0KwTHTjBoKsvLdEUblTofrHWM8TQgiiCxWwspW/B4wR9lwwxpgjB5F+0O1lQgIp3DBnwVWW',
+'gzqoV1T34YLXiSVEHXlZVv4HbLT7EQgZQamhNUfURAkrTcUFTg+wG7RfSLdHHxb2IH78jvR3coT6v2JmlQEPRwClQNBkrYEr2DJ7',
+'C9Y9837cWNtlOEkzXircZQBAkpHfj605JnB6KPcDaYlucnxa5rsEObZCdK2NSLSQ3rjkrbpFrBc1GNWEkJMrGiO1CfEGbJdFP2fm',
+'QYo4hdNFhz3mEXPPo3NeBliU8UCYj6PWaWS6QwfBAjbduYgiE9ySCXQ9OaRyGQDDgl0vUTKkFqfDHjVEv0m0K8/yKLaZ5NGDQE93',
+'OaxemnRF1dhrOnTCSapcBkCBMpyqixrnAtEWSNiDWsVZ2HzB6sjouDjDox8Bm+7oKd9u4QxyK/B3gpzG/C8Djrz7m0wJ75ml9b0b',
+'vsZq5UfUPa1aiIvuZUJqO9RFJwab49MYQ9SCf/+7LUQjBHq6ayBdIEW31ixSNqz+hqnBrCxY4NZ7lSXsLyUqqHmUo23l60it9PZK',
+'Q/Spq3p7MfeDmMAGKZ9qVsK5wrLvaiF9Bl/wO2cJkaoxlqPkdLcPkMJkaKttyn5pRNhfSRQ9IEqOsJkCXK8GyhJuuxNexhjVkUKr',
+'a4PszSYpn6oucTYRTPwdbufneKuIriNiurPvdjHzyBEkMQfUQvtAhTKyQTazgK8Djsoghl6iJgLUbuJ401YOHTp0zAXABuY6onaK',
+'qtI6oGZVJzrKMocFL4dXyjWHz7XjmF2//NiLMaQPJQQ+xEcob4nNAlHcrAQ9EchdvEStHNiOxQjlU+WJ5kVqqcujHTED/ZXDEnvO',
+'npS5LSLpRywJqKLO8D9JNHk30c3KWOHiEnWMZXkW5jsWScqnmqH84yygZuUSXs045+UahxI+kV1D9A3optSIU94SmzpWeKwuSoi+',
+'FXK5wFg5TBLIGhFL+SXK20gBVtQ0FaDOccaLJofTPNVJLSdS5DqvRtT2ot9d5yY1W7UQy1n21sq2TR7ZjDwhZ+EZdt1k6MU7RJGy',
+'Yf03i3Y4jt1z3eeyhVbnENVqRcR0CZZZW3iMso1Raozw/akiQ9V5jm6ET8VyCpro8gqrbO42QAoYnIJXZ1IQZjDIpcZ3zRhTKraE',
+'HmKvX6DAUHWRxol7kOMziJ2NkRRJz4u7DZBh8CDpcRJm0EMSV0OG6gBpRI0M8Bhh5MvUEHDnA3fRc7TT2WK4OAmqFyUwcjTFCLFw',
+'JafVLpllHlESbq/PImrkmAxhqvZJ/YD8/SJG8ss4MbhgQR0yRYahBnO6ey3KHDvEEqIxVdsEcS7jTCNICjHOpJ/YBOCEPQ6cyEl+',
+'mSTMAwvqsFJk5hm2MkknljCW8lwra0rTE0GXTxe9i2EEk0x6MFWTxAL13bbsPt8ifSrHwsI5MjlWRL8NtQ1A9cj97WK9fNNqIdgz',
+'Vx35LqI6KIv8HYp3nt0WRTehGEYw5eXll3B5J4aq6m+HEF/KzxAgJeph5Rssy8tKBYkpeeai3LGopilSFjokgw2zSbRsDCOY4Q7h',
+'qKpMT4I16cxKT0i9k6iLQ/WiYhsfPVIIfCIjiVDtO0IVtYQxC5KifowAIcphCS9mnow4sSadebJ5mtKkw0qRabHj0BX+2JFAoKpp',
+'iSrrDMg3Ur4HFHwZAQN+dUyyVkG4i4419RC5TIlyUmRsxCsSVJ2WGMyS80+dqFzbpbrnpMRlMj8A2jgNvhFMEYVJrfWIhVYH1Q9w',
+'8OQXjJLEgkSEkyKT5mTMtIgov5+cyxphBxNANU2OTP7aB3iHZBsBPZM2PA3qdqHVQe1C8v0dhgFkXC8Vn14R7cPwBwKL0gOGid5Y',
+'Znj6pahn19mV1cCTX0gjoJfPebnPoEsZahfSl78zRayul+Vis7yiPO6iM6Y73q4X3R+daJs/A9YSpAdZuWX7DZ8CSPTheeIcI8ih',
+'m4V23UuB9IqwSJ1FQCW/TGDeOxZhhAKpncA07PKgaLrzgnbyBy0h7nQlutn5pQhRv0aQltQrrhZrfpJHLrw6qH5AgDsvuLf/you/',
+'gcwIqZ2gxz72dMd00VF3+tXRt13OpvEEKNi+6WEZQUsuwbQLEjGOV9Rkj5Xz6KTDXfGQ2tFqqJrufG5RjaB6ujziwrcRLHMW7Liq',
+'3UIwBiW2T9Xkr3jEon8X/ajv6Q41Sg5dvsOhI0L4NoKjDLpxVRNEP/DpvCzhsCL6FZ6Lrmy68zXSFFlzA50X4dsIMjQlVnVkeGMl',
+'7e9M8UiinpcCF93HdOevcrtZExiQ+TH+jaBOl4WahYklEwHt72QIqpzkF8qOxiTwDkozybAyu8XJG+RfsOL5N4JJigKhm2Oxlkx8',
+'n6qG9/wvpf6Lel5+HLE6w0Vnjh3UmMEN1PxIWlO0jX8jsBs4lRihW5nnovN9qnGU8+T4DMfzSrEi+n5d9ChKqklwCWMKa+CUY/Qy',
+'gGsEeZyTKd2KvKCbD5+qjjW7JXvXHO0y/Ij+iA8X3cepiNtZIdsGJxSowgg+wCznbNor4h0X8+FTZV2kF8srZJZ2OdwRUzXdEfIh',
+'xgMWL3b/sSs76hbHVPirgjdkZc+kVR1mDUqC41ORh3HLcaT/4tr5cMSyXk5n0MTHJ0Y1OVcIQoj84cMv37yKaJFdoyvy6EmUGuio',
+'cu3bc9Xq4VsiqKoveeQUL9ff2JYdgibnLQHW07d8Wq0e393W/5HRtlzoqVpMO1wNtJA3eiRGgSpPyhZPNe1e3YFnUXtFh0hvrxWS',
+'o7O94m8C+a///DdVbCtkpQy+OtYhJ/OzkXv5Sg9vPkH02mGL6MPj6rhUPEFw7PBZntSTQ/evcPD4DsFbR2NiXxHLu4vIlXJyb75z',
+'jYH3j6cVnx6KCpFb0e6VFd4/FCdX2Dl6p9L+K30LlpKl7Tt6cXp/XAi83IXDQp7zT1aSYucxcxx5Vvfh33Xcr+Y4wRyLfU1k8+Hc',
+'yzanoCVUUJ/0jkX0inD10fEEwoyUwVdziNZgE7X0DVZZVzpTkvfkMi1jWNuB1WPYdDZGlMewvv9qu84q63aRs6MVT17YgJToRCWi',
+'sGLey7Rbf5yhHBFouekUPIG+CayOuKKox1FEjePSaWjbQcPAog4H9S6AfYaEtN1kijpKYtda0otXs4iHiiJQ/DCHYG63rnnMm5kW',
+'F6KFLAnH8gu+m4uCuX0CfXNjzUSFaFzi+PQBDyUjHRPBktDrdOTjGmi5aRWIMWeWlLq0TkPfCFgEkiouDRfBGYwKh0lX6GriUwSW',
+'nhDjzU0rFuGJLYZdCG0g2QUnE5UzFlEuCq5+KIIt6CVX23k2pe1EdDLtyYyls4YnHgmRMhBYtKCxI5OR+wNjTIYyTcTY2+T5L2JS',
+'GAqFb6KWlk/mbqXOEoiML3g4CmzBkIkiRvOoiGD6q+hTdDyribieEDMkIljkQKpGctE0+rpAxOlwGjcQfYu0YIQmNFaCTk1rtUki',
+'ndCzadbvN4AkrWn0Ekn6uchIF3hkt+RQCOW+SieaRL+mLkukUcUQu0gJJrtAlw8qXIzWkRBZWO4Vlp4Qs4FI0kN1I0Xsxsg6mZEP',
+'VPcJKrSg0Zxcgd2dHPdJZ8A20Ucdjd2DmwRRkUmW1hDTSuCCfJ5So4Dd0eg6WECKL+1jfCQM5BFok0G71hJiWnjcJjJzw8AmRvRb',
+'I1NIdcrrZAEJ0T+YucBam5SEpVNIdsPwYaQTdEZcnNEvGRF8D5t4VI5G3J8bgSWa20gV6U6lK9p1RWSZx5FtGLbBtoBf6119lDkB',
+'HIt1AcGooF1ywjkTdcSU7bPn90h0HleIlFWf/BlYq4zj+248BFdjMD4mMpzqwiLia4F1dmxol00UQ+A8pgo57nOngVI3MCb4wsvj',
+'IxNNz6ojvj5mkOJrs8zu6DrcrhB1JY+R7rgY6QLeC054i5L9928RxFoVHjWULVrPC9klF5FYz4ukKA2CRYSm7dDujyhrqwa5Z9Z5',
+'A7DNPHH/BYI/4wW8ZyIM5kL0aINA9UQTVWRFiWT62vO4WbCA+TmUuyHKJlHx0HYDD6JTWu52SWwBvMN2of069rIs7XWOooGYkU4w',
+'t4TebojphuNLi8uLgERUQSesyUCkloGNtIqkmT4iwflYqs0YcMFHVoSz3Y1qZMJFLeZ2EBeswSsI1uSTkl2hFi5ymug1MAAM17uS',
+'99JwYntgBGMFCdHSJetB1EhiimS4O3nU7MtCxOQfdQwUg1FqS1o1IvlBC93IaiRCjJmYwJFDR0USMwhCjJJxTmzCC1EhwQLKMoC2',
+'d+hQG/HuLPAaK7AN2B30ahx7+ymJ3fKwCBUX+hCGRD+nXIT5CCNGxlUkh6JSd6jFcZRJUjfgIngLJTNNPB12eaEiOGwJmsjqaDNc',
+'p6Y/XJgynPQ1Z1oygRF10ibfGfR0xw3Fc8Im1pDUADyJWPCQ95z2xXDlkD4pHmKTlIm0yantSXZq6HGkNMZheLvJ61szswDKZAaA',
+'pI4eE9/5NtH3fB09H2lzGi09QeL4IAp+TYzf6/q9eZ/nAHmd8PjTEYE/JJ59CHHEJpObWd9a9OOs2fenFYt+TOS9Kn6EHjYpKB+n',
+'hW3nS3gXk0D6/taPsYOY8CZOyojQHQV3Cc1s/8y0wUKIZy3B6WNEmpOEFHJEoCKYVyz4iaofn/JlxKLVkfe2lw0axZiVOBmLxCsp',
+'gZQCXZ5BBOUGLePefPlKbtPXvJkkblyFLqstcgxyuvjW5FqaN1M+dPkmXbOuRTq/wuqWm3O5bRDSNYKMcPtfWyTz+C7L+Hj2F8zP',
+'IkD3vw7w4aGrzI/tgmP9Q5Fvp0MnT/ngm/BVwX6JG24MnZwvvffOu3GS68NXBTtE2GUcYMj8L08ADP+TEX3csgCQNDapzz5LiDcO',
+'XSly770XEX8TyH/95+9LNm2yOn1Pc9O6TmTjpkhnVMn2FYl4zu9FuVw/eob/kOTaVSgb7r0pwozdlmVuZK+bjAwMWES7BixuqbZv',
+'9kEDknLdSPorBj/iW0mILDgWk68A4By/LMAgxp4WQDnKYRIKiJ7SqwEXsIlCJNnB/xIbRNcvAeASz9ZxPBjGwUeZxlE7G11B7CxZ',
+'Q9a0yzFioWPrYcEkZk14LRnbP7A4uPg6mUHpLDo+EDdmkwNi/6p/YhGHXUVlnawCEdB7ljTRY6ABAOvLoG56ELsp8IztW5OXr5MF',
+'jK6fPGAbs8kjsP41zKA88BqQmOVWLnz9cuzNown38OHcx59uFXSwb1eIYXr9aOpPb99B9OI7F4lnuD+9dvzwr+i1o+kH73o9wst3',
+'moZ07WAb3Bjux3O/sriTvDX3O4sDytJzh4/GRPW4ZOB70ef+/ZunY5T/Cd7RTZ8AbyeVr2/+Hid69eh5hd91GeGaRqLCV5yNUPir',
+'IjxjNrmvEBxNPnf4kvxhors/+fQaIufo0Y1vfiqSUp80ceg6GYcQFHsxrbGIUe7+yTpGxSOypRDJIoIfgJpFxJLS9OHxS6mFpwGk',
+'TgJBQg787zFGTVwfjrQAjBpsBHHuFsOUawPYQ+S05HO3DfRRG2W9ekxwbN/z8JdD4Ar5KO9JAJMWrWGoU+o2wn8Qw1bPJkWvAHgJ',
+'kzKbHvrg+PVFcDKrGGlXqCifFXaBL7iECIvBGkZkHLt5uP4JPabWdXLqtIoh+hbiiE8gAEuX7Na+JuKgInCueYhjhNo4o1JiLRot',
+'DBHRR8cvlSYCm05oY7KNngkgSSTLBY/5CSEpMcM8yCQLQkkPNTFnaE7xALuuUdqJEHdCWUAlQ6RLS6xhOhijthRVkAn2UhHiyErd',
+'npVH0EFSILvFOGCrL3AiBEsKewoIQqBPZh5slf7gA+K6Ei0C8xE7CdnPEuDvkOSgG8pFQnvaCcUX9HKna6GkVY9NA01kqYHaUWDD',
+'bIRgepxNx1bgHYpEmwLD5nlX05g1ZFMFvAgYM2ZTjRD4dos7xYRUZY9DyBzmUjXPjaB0HzsNJIuiJQ0dZu99LVSoJbrHxbk2PFoA',
+'triR7PqrEMZywIFMA9izq4UyjyXrPekkeCf5ILyMJTDO7FPAVtY+AWzLhRhWEh/WGqYI+BGmbdFQDYw4DfRnnBWMZijEefQtStym',
+'76Qljph3dY3jKhunLf6VvLbpQWDEmI2j/ipDHeAf21nVc0Cyyq47ylqIA9ZJID0Bz3ZCkbH3tq3RAR/91EFqkT9kAZNU537SlBQi',
+'UXnyQJymONkFlHNAitNIu8Cl3Pcn17MAW2HtDQwvo8LhjLoIxH8Nw2m30GupOsjtLmq1mFCsKWUswp4u867UWMfIgsymRh30E3XM',
+'2ciK5UTYR0KVEyE9w5GoJikAojwmFzHiWE30zgihWutGTM12Ih7Bw2J+IlWT9OFP9Lzo6aLyV6XxsaK2jkgWENhdVl1TWjNoTbeK',
+'YWFG9a0CoI/PKXEK7Fl4c3MhRrjdZTGYQDA3t4SyC8R18sLbLALWOLwqs6nkxAhqos+UjYyKBWmlIES6jlFmqIqabMU19hqhV/Ug',
+'8+oGmBZqY8LJAsY4BtPylx6KEFhVTGqrJNUJ2AkTH0et26prxkAHPdwhdrbYw6oYPHrfXEApc1mInjr4EMMzQeLyGYhjzLxYlvOu',
+'pnGnyGYWJV6RdM+GOkjLpsoDMQ4mxU3FMaoeJVc+LYgjvYIRHZY6OGDJAtJGr4iJpw7zkvldIC7EL8jWzIpeVhBFu0JERh9TIqji',
+'oUNWyLG00SfMtFhrAMRNq7Q1bFjBgVvUEZO3SCFSPL5ZyWbTPY0+wjWNcdWUwmiRcaIu2RDLKMKTmXDUCdWLRKsuMOovrDbuFDdm',
+'5iW1trqhcXjU5mEcilkmJbqX4sTcfievENeuaK0pvm4WgTWLMRIxEjmWVmJSRE1RJ/o4ghSbcSP0zPJqol8hKo4YPivIitvkAgKS',
+'PpU7oYTbVFrRR7iuked8p4MhRYImZGu+K7NJ8FwvmkpUTRFMC73EQ5wrF62gRm2uoFcMahUm0+VGqIoKRzb4GdAnYnDF8Kc6POsV',
+'ICauXdNaswpcd1OImrbubuDAIP14zCJhunbrF8AQtVAZaCCwGphUa1HE6lxDKoIm+jN3g19UrBMI7CJwFU9O18Zm4NnPAXHRps7p',
+'Z8kwwnWNTXiDHwB9eeDA5S25RF+GZym13I+viYmmygF7b+qgRB2tF80A1/0pQplauIEaKMvRW/TPY8TYIlFixNQGoEfcMRTgST2Y',
+'jlCTi8SWGJtyBRUBFVm0qQGUuT+YpjfE5D0pRrUCUmKJU9rLNgI/AlRM+DTCqFg3pXIA+orCZUW26QQQk61//Hha02jIxomE9cCS',
+'tX06hEcKLrJj0n4k1wwJUX7GtQLHur/RVkncl0r6jZD+BVMAAjnLWDQecMfUVqI3yD7biVLk6GtDXy/aHPPolMasYI9pPVlUyDVF',
+'vwv5MtSaw9WkuYo4hZyokJSWbXpKsgqOVNOoZ5MS94SeLFeulo0TIUqJoihXoZOWGJUco5h2Q4zI+4GaJStMG2NkrKNcuJ0OcFfE',
+'S3TP1DE/E1O2KPV6a4p1d00W7V5FUSwIaxaRdlfyrKXdlF6n3V/cRUJiW7zMgfHihp8bOEeb71BS9J5iPwvZQCQ/gppMyvDTRAfY',
+'y/555fmBNqhPQv5U8h2QlEXWDbUfY2BxiRXSyqtyDCFIaTe6TdkXHnpsK8kvSBLlX7rcHh21MqM7hciNXiA88sih38aIHn0sRkpT',
+'RKRGR4UQzz8eu3P0pBVtxKC657GtzptSv0i98NLllqTAmfI+85ByICQ+pEyRkq+OB2Is6S9CEuUeVXqcR5Qr+pNQ/chjCSLnpYTw',
+'zTJtg8b8SyIbVrjFkM3DIhtyHn3MfvixhJT35Gai9OhNQniqUey9ub0MaVfH4ycKqfZy91nCpLJ2rRAeGzK6tNzutkFGzU4DSjeu',
+'vC7MDBU5HTA6kodQiQjDy9crj5OE8WXbjtXiP2KL85+OzLmIYmR35Z/Wevjrz8N4Yj2cTHYX51vrTyC1DnIv69vPpCXHWicnUj//',
+'1rC5ucctE6v7u/pxonURKtxnmM+S67xhnpvbRsu96/pJJd1dyK+7hNBvYmaDWVBa4Ek0S89H3jadVxImVnp//h85Jg91jI6b6/i5',
+'YxethzOKPFhiJ7U+moc/CezlnvWQ696QbctMdaeJKTMz/0Z8bNQQlgr47UeBrStJm839/OykfNnZ6NqUu8Uipz1o0T0PWPzDeIzo',
+'odssxrnF5m+5mY3eeD5t1EjJ63KPbhGqYiKbnC1bcCXN3BzL2Y7tXknk2DeezygV55OwwhE5nUGiy1jWRjcm2Ji70iIWPLPBYbcW',
+'3f2ATSeGNirBFvu60tolWdlBtDqkZKsknJVLNpL72GaiXc6mnCWtknPzSuHUMEw0nS+1e3JtVKwZIDYBjFEuFFsnsZvOWE4LNZua',
+'n/PfjQPXliVBlqgapagp/jWLVTmT3G0kM32KkwheyypT2EPVAxG2Uz01PhZiB1ETlZUU0QJgFyPsJXbO5MotHCD6DN772fFhotVE',
+'PsKYA1QmxqJ4jXId7GvagiWLqLCflOxLJgvAKO+SidNP34/8R09xrINLiX5AaT6p6ocznQ9+HVssXdHsdTu3Wq2LLuvEp0Z3tROr',
+'2++uKarlwcYQNctKFzXvvGlOo1wiqjdT45WNr45RozLY7O9OLrrwBT+bx3UPBVY1uPC1ChNc86caTUwOfhZy/w1vtZrqn5Hjyrkt',
+'wN57opgbXPCC3y9Z2LMrtD/bd+VE8EtrmlQ6P4YCV9vL0bjrpjMVp3HX5mopc3KY2ke2LPcUce1DnlWsnf9hSxl/KOU9olaMiiVq',
+'WrkKqeBO9dGriUaM3rLOWGtJciepmaKJEZc3hGiM/kR0up7iHJaokabxUSNOQwmaGiFq9OdrRGvJ6hhRx1aU2eJKDzlhkoh+otwk',
+'0WyWnQsCi1bSU7zVQKOeptdjys1EmZxpasUpHwiKI6TX56kKv72SJOcYtZJqhBYqRM14vZdEUxGBj3S+xL6IlDe7MJLJTAxPlG2i',
+'lb0WqdMZi2tmM0b5sfERorxOPe6UllOrmzNW027EyC2Z8P1Ja7mHIzqVzY8R1dNcZhsxxQgHqkzQmsDiDIuj+ZJGRUnt45FzSmOm',
+'ZBExwwpnnog6ZgqjRG5FGbOaGzPWGWpbDO/ZSDXiJBYUUTl0Dal42DSdUYwHvh+NOC1vKxWiIzHFnOhRTVulq3oruRpjM73FnfVU',
+'w/d9xLty+Mm4ioArzZRgOV3NSmSgPA2tSNhKfiw/plHm3s+SZrS3c51awoBIpyUojAq4LR2GWhyAJeB2qad4blX3MhlYUhQrBw/+',
+'Zivl3vBscn8sKZaMDBspDJ/qqafWnjx48LHuJ4tIUT8LWraJ4bOFcl/ULMNpUtE2v11U5CQHDx58oAuxn49hCc0T5SYVLpuJuTat',
+'pi4nZ0m9x0EtWYLCGFFRxzmyqsJcSRBdTpJpolPyEsECbzVbJ40EUVNSGGPz3VjoJar3c4JricssasR1aEkRmf6suD9fJiqIF2s2',
+'0SAZWeXdHmp/UCNJr4woaEld27PcTyupZlz8/5UeGi+RwPGVKB368VPlcGqI3JqE2nFq9JkYL5PT6V8fC0OUh0RY6enGeIkFu5Pk',
+'hAnles0AZzkRSFZ2E61lKYzRt+K0sIOKZe1twewNlHbVUBWUiKreS1GSWay85VlF76XAXqx8XKaOVQyeDNPEl5RodfKtSpmWJAuj',
+'ynMuerK9W+Pbyse+8eR0njn9zU5Bz9ROMxl4olnvWqFj0UrlY8/Kj5kvcTpPn/5mA7WeOR0mJ2ovedZ47ZdMjSa8g/MdST566kvP',
+'pm9VEpM0M3lxPniys0M7iUvc6KlGnQ9jaeDuJaLP/euIvrDI+Wp+G9EHSkXuq/kkfWLR6/6vlSJ12k+5n6Y3PU6fSK3jvXQiSX9Y',
+'esaiz23K7Sf3p2PP9yq+YGZTVFx6ZnyHu5c1TOxQzmKfJ3LnCfFFTLxevWR+5Qe7yp2e36qcyxByjxNVe+jBpWcmepXsx5XEL/zt',
+'5Hz5LAf0d05n+xeWskSkDE9vJZa95RnKfb2HnveV6C8tZbKwhziR5/2r/19vmQ+eW8Ig8zrjYEKI5VjHU03zfKYxJkdEuiI6nokS',
+'paqWxrCbR1oDIShce7p1mdZuyn4aitS0/Cf3R8TfBPJf//n7kFTEdNUa5eHeEkXJtfoMx9TpZFv85Tdxoin8DqUG/YLuvv/++8/v',
+'wvbNaPM8Fj+XM0Ol3TmnAS+uQNWx3bYWyxCPepvllDD+H+lzOfNJglkAGOtGGsaEJ9kLKJs1topoEyJ1Lmcx/twTUfFQjKiwVTzR',
+'W/sasBXPPRERIv3i7oh4Fkont7nzkSiw6O6jtxM9+NfoIw+7lZvaZ+cvkNFkFg4mWNeDf930t9sp97drFA8+GX/kZrF3V/oKkXnx',
+'pD2PRnRD7aOKWxALv5MbjVx4ttNE7xReAbhG2A2AB0UN4PQ2SWoGVj4CLqU63naWACpiHwAkJTSZM+ilZaTq+BrY0WBZSmulWRGN',
+'yvJYO92vBjHd0D5m56P4TFbuQpnAMFHxYHIKAAJrCgGQUGQlLY9WEMCzFhF5graioiNlzqCHZYgx6wEoUZ0l1KgVoCSeGD73EKaI',
+'1tLVEeIdPIb6MwXv0QiJNVz4HrIvoJxgnn4L+6jjDX7PnQvz90a1+wvwHgsR11Ay30fWwOTfgMqbooF+/yODYF8d5Y/OPTgBf0BP',
+'sUQLfYoZpDWytIJUu0YuRl2MaJcEiRxGnQn01bEvw5dUkaVFpDWkTAO91ESK2kEm8igvuNhqIEHtcw5uWeBWqBkT9Gj0cn5h4Pso',
+'5TEqmF/CgTxYSnYZKXLCitBZRZ+GlGkgaa0gbjWwCyWiDr+w1PtEq+ca5MhbSzrzToVIW5M5GUsHvu8/obMt08SNjN+/jCSRYhZp',
+'I0LmAROkIGZM4hG1vXMR4yWxTZU6z+1kitxVTvi9Gp3JXZmBjTopWsb5GM3sGrDrGjPo5fc1pEzWUTeTQYWcSNIKbGqcc5jyiHjD',
+'c7OZ1Jai194bISlJN4PYc3M7zKdENGmdnEtJagPjKGVaSGpImVWlpW3GDrHlOUjWcOmN0TmHU/71N7V7iFa1fTxrYibVXyyiFiGt',
+'4/uA3cA0EBN0UMtF8BFYzPTxHQtCZgHwYSSw1xBEGrMIQpxzqF8biYX3wqhWl5gdpJ14IVazFKY1elWs4QWr8Og7ADdoqobzYJlO',
+'B1hCalmxKk9VIIhq4i9cAOE5h8vsG2+1xIdoQp5fCn5PVPV7aNZP0av+fJLceU531vf9f8SJPvSPxZSIBFH+62OUO+2/bAtV80u7',
+'6TWWSc9FR074yVk/Sd8uxen7eZu+9K8/fYx+nCai9/0nWM256egYbh12bTQ/lLhrPbcUuyzDA4sWkTNgmTXZmjJHSDN80gA5JtkO',
+'naOOfJn+G3DMZP8bADUT/w2Abqb/F3YQVlA4INpCAAAQEwGdASoIAiMCPtFgqU6oP7+iKRKbQ/AaCWRui/HPzopSwmYdMB+0btl0',
+'FcG5dpt55d/cTV17hdAIcLj7/Afkz+wHmA/1X0AeU77CP8o/p/40/sb/s7WRzB7+u/x39g/0vswGeOH/rf4ruFZL82/rv7p6Y/HP',
+'db7x0wf8PbP7v/2/Nn6b85P+n9UP6g9hD9fvVP/7PWb+7/qj/eL1ifSf/iPUl/rnpkeqf/o//d7Dn7gest/9fZY/xnpN+gB///bS',
+'/gH//6sfsb/l/xM8XP+d+T3q7xm/xe6qkn/0jz/9jP2oThOq2uHH33in3TzBesB/4ePT7k/ef4A+k96GH7If/86HNRzUc1HM7pT9',
+'++rNhddOAwLGETUU8lDQjZuK24iJBPKIcHNRzUc1HNRzULLaZLWtSh5aNIRfsknhL0v/9s+QBEARAEQBEAQ/s8dDK1j7w7LDXRtH',
+'wb+qTCeVaKylUQWShPR4Tcqn9dnWOwBOTkDSmISATJr/PKIcHNRzK2BMHoFxcSi81ICe31+1yBhV36nHVAXjYZPDkkCQZ7dY+QBE',
+'ARAEM295k+LFAL3nHE5HvXwSaijblnCrAOUFkaV1AIZ7HBT+yitb7/8wF1n3l0iz3+bk7/1ZksWRDg5qOajmoGiPgif/BnFRDzoY',
+'SZNd9pvjakpw54Jku6A/wPLJJ+qLsmc2bqVVR5r/PKIcHNRvJlh8enZEMZVR5HNRzUDJlwXviwMj996+RFZaqkOeLZKCXaIwcHNR',
+'zUc1BAKpztmPPdVe5tSZkoKurwGnpWgFvtzR7yKS01mH5YxXoZT+yDoPDRRpEQBEARAEQAuINHq6zFwoiO7Rs9PyNXrm831u4JDK',
+'5YEtgC9qMenbaWuTDlYgzcj+Iw5hn+rEJqlkCq9AIgCIAiAIfxB9Fi9Fq3HjBNetwjNyfiKxuMhz1RbNbXRtAKRmi8EMXVJd9eNW',
+'AXeQP+agjJr/PKIcHNRHpVuX+VOgBfYQCtl8Qxf49x9WRWqlJ1wk8MBwBove62a7/Id1j5AEQBEARB0KP4CcZoyA5RDdgRGJ1KqN',
+'MyZWdpu2doBEARAEQBEARAEOhmiV8Zw8GGxvgm7PoECLoKNJxA5ln0s2cb230GV3DusfIAiAIgCIAardhJ9Yv1DQFxTWf8fB49nC',
+'c3/qBqhp2wdMTrhPbv57iLVX8q3yjHNRzUc1HNRzUbt1Wp8mrgDMynzdnL1hvmfT1+zffgjO4lLuRCNHaG2fDa+FXv+BFfTJr/PK',
+'IcHNRzUOx6yP19jKhH5W1iugMyYBTqyTs+W7qCYP/Bs7QCIAiAIgCIAiAG2aIXs458+zRlfN8vzaxTcMsfAQEQFfhYh+v7/JVkHc',
+'jMnOoptbgAm+vgaPR0iYgALFDzrQa/zyiHBzNeDRvTr3iMZ6S6NY/wPdMbgv4zzh0kLT3IXDdmIya/zyeyXgRbaJVRGoj77cJdWP',
+'O6Nq4kbWLDRhNONQ7Slh8QgKkUJTqmFfS1sINIIB8hcSNRC1qzLC0WfP0lJy53ITKHI3ILcyJxh4yIqyLU6FZPqj35lNQOwnhFpt',
+'9C8fGCY+TKbt9RkRuoBIC+/9AkhgXCBSY7AxCebohfyMBJmCa2pkseib9B+dKfN763iBqf/Wsw9Eet0KJaQnpYqiyIWY4vx+UKar',
+'nVQQJJC8rjS3DUrvrvAkVm3vKugBJg00ANfygXnrEGrYR2+GEmXstZw6sIR29jy/zQjVzBNUpyifFlKWQg6DGT7zjGwa4+3gaANA',
+'NflkZTpcYVg23qJ+NnnTYwHew2BDFZtJuBs+QVWPWKnUcWbCZrE9/qxreRyE8qAAwIsYcvQprpoNRHHMXcEjKt+Fp+Rb+2atVnGO',
+'pFNqGKp8UEb2qRJ7BrZR0tNlu1yxVzDVZVeESTIhX33qPIF12Qg4EcwBF6yye8IIR021jYC3MsJ53oej2kgVyeQJEB325acckzq3',
+'SXtbwLhplYz35DAeYr8zBYbehpZYyYDV4SEY7+NcDJ9COj8x5uUPTDsC9a8ZK60WW8X0v2ZomEvR0LKyOPILQwO7E+4yNSzpZAAi',
+'sLAA4V/XA6R9+xzZ20tsT/+9XKsqkWFpCjOCB5jrvr/4Jvy9Z6UhfjrV0UwFPjZtjvJHAiNm21mJHUzb03hi9myQhHbkUz0pC/HW',
+'ropdjOJz36Ypgr83TZDsvKTWMyjOyM0CF0rnf4oywK8dJA+63Z9rRqDnCRe5D4udFICiMNN/pvAoz170jkSTI7DYkX4nUC+IK4qn',
+'rRjVBuxCcqjSQVzznbschbcRoWhsT4z8vTABOc193N8rT9hn1o1O1ErXEgQlwIIqXaiMaM6LFb5GU/36Gt97kHemDPACh24nLiZN',
+'9+mzkWDo2/U8ZbjUxGg0rgI+RtH0SEXUaHkZOpCK1u5qeZN9EdkZjoh7vPJ15pEL/rV05T+2nXOgOLwBOjTFfGRyDuUntq0Wz0bt',
+'u+ecNacrKseAjqYmvGaAq17m56Nbg/K7wFsszzvt6Sv+2vDvy9jgkZ+uIq3C47z52vDNX2VxlgaWRMclp7vw/1b3H7q7ktxisjQ0',
+'4ZsFhKW17d2Y2n6S0sIJoYKSy+JdVwKAgCKPqe/TY+Q/L91ispNtKbOQmuPeZOPMa2LYh76L3qtae6wGuIIvener0KRqGCk4M/+e',
+'ddirPQTrQtW89qWD+15WftxVdwSuj6Ma/kxD8neT9qmbKYdk3lVrRTfpuYSd02xY/8NbfHr+LDfjHY2FtcBP+nNoY/Uv9W1a9P2g',
+'q58K5CuOsY227A+rfsg5lObU8vVvNmdJi7dC8e0nLBMSV60R4CZd6iq086YF/kl6B4cPq2388cK5CuQmpJFFRjMnOJ6OkzVqZvun',
+'LBRzlDjAjcwKNYNDv9RNuZTTv4muUiKfrDn4JYbp0eNJ2pqZvRKlYjJr/PKIcHGdJbTHCP7th9QDHUFApOajmoAAAP7k1wAANPER',
+'PJUjFGyDxEz8DF7nF2rQGd4CRq1vqtLlbJWBi+TFvWdAdn8SOVQr2PnbZgIuWhtwhb1denJK1aklLn/VWjs0k/9lvT2HGncyevma',
+'Lyn+KH5vbpW94wu96RrD86mGc8+jNzM55cMRZVWAkiiwjzB9ZKNnEkjS4LFtE0FVI6+sD5H9HNgklCJFgmZHlxy4IXC5h8SKKWoP',
+'iFhkq2X7kckwtNnfUdyrOv+OGaTjCoH2QVL/a94mmMJDwVkJbIRWgAAAW+Rmn9JB5WXvYkb2Xf78fDV3bZajoPs9mP2+sOKF8b/b',
+'h4Ut/gablpKZ12yij4QXyX61D6T50WGmp2QSGR/RohSahBSTmfmt0VYd9EewtK72p/IbEXVFi2fviYaY6B3dZefyEgBXrTNOMnY8',
+'flbQ3K7KagQGss+DlWb4YLrRs/6B6DzzzDYzNaXmTyV2XUlsTXjECDMbW6Od20+jUlFCH4vtljMtyoLAB3tKKHKEtTa0P1S9Vpvm',
+'oB9t9M+oAAAAArbqHE2oUvIb1oKUN51vMe8vXq/ZzCy93mNp10TLK8MtOVlYcD8aZ1mpkcqJ2YX901n1MmvzSjwefHYBcMT6FUGW',
+'bf2FJaFdjoZTFeLyQ+MyjXeOx5LjrNGV8h8BCq8TFsgbWYO2mMs73eqJCeFU5VL2+5ftuJsp5qyMprAQ0nRabXl0lFYXTRXaqd01',
+'ZHfQjMzXM9RlFoMfYhLem1jbJSsAHfND2AGRGIj9LLBpv/Y11m7aZLlhna+f0/z3ymwbN+rtYdASmBPMCuqdiZOMxaICbm4+VhGD',
+'Ard7hIK3HT7v2iTmB/aUNhIrYhQKhy2ioMvR5y6YGQ+YoWlaI/BQYWct1JAdDIzZa+7yc6ujHz1tpU5sNlMjF3RjFICQZYr0Lev3',
+'8EAAAbOASeFN6qeocUmDS8n017qDdOOaRHSBPXnzvelGFsOwEr/lkwUdhtYwOu1RpLXbeAzPTtS0JmGJgj//knkJshpx739rET9X',
+'b2jFIGmMdwBgijuS3NF2zRXTCQlfEocXQ4RHQn1XvcC8zYANu3RTdcMrwAKEdPk89LDn1Dxt5IlPOQwPng7BmyFR80v92FrTleFt',
+'9ua3iEWHiu5oGT7Rzk4S0XASIZmfKf837numFnJxO3irl0ENv9Rcpa7OZLwGpOOGiqk+2t0md7lhEpS7XYNc/cfpIAANaO8QxqJO',
+'Qikqv6+5i9/EIEC4LbKgZUMfo3E9WYaQ52dnz4CWBPmfiHropFu5ZCFYpDXvRfUDjz3hOXczO8EgT2E6Pq7RdCRyZMpiKyHETpRE',
+'G0F/e2P12eTDWWuDqeMFiLJIFbnxjKkKUqM6jnPJfzUauLyJZtQi6XGPMPB8731QleXyZHE1ZSAVZy5EC+ZUp067nZ3Ou0Q6xpsH',
+'ehbK5z+14h/c/uMrC3hr9l7qasHwT790ZSxAiS5GhtyI2yl/rDNjJtcgzvst5uFh2RkPKj/T5B2Aekg2FF2A/YTWIDEHYmvuSSUo',
+'uQtYf9kvoZJNho50/ykNQY6xaenfsyi11oEgS/cbW4Gv6oxEnkH6w8I//2UcUsUmV73k0jwjWw5dYsC9yTE8aXuVjkYAEry1pNcI',
+'6e8fY+Ec87IoswRhtrvLFLDn0v6H0UoiArQAkMYo8BbmoDAoxZow1ITvZaJVAXwoU9fzcfbfmDlTHtncWvxbhRYYGCD39hekvW/a',
+'Bo4MfXVYAAACCQMlYITZqt3qNLZsQt2z2/t9w8y6o49tsoKVy9Sj8aRusdaI1qScaZKfCKmAgPz+OdblMpgt1f9i54oz0nEG/Lkt',
+'mn9A3bpbM5SmepAHMYSqzTUYDADaP4AAANjWF5FRuKHZeZ4m54uDtwPQo3vdi5lpljHpzDQqXzPZWX5yCYTLLngNt3V8kwjPpB1g',
+'+llcnfxOPfrNaBY93dAISLXG5blCrdikqE4jVkyOYxpcRqoqk5l+Ct4GjTxop4OY0B4ltS1oKw0tmoApPtPb/p9nn0NKT1UoZD2a',
+'4P4ZYMoeXu1/rXPjxPFEGqsDh04a/jzOahhMg/kisAAMG0pxpgUMRQuCCmaCMsxY4ph4xHpGyN8RHq3HqzLA0J5mI/FyrmnV2AXk',
+'SDeC4qmlZGRdrNt7PdTPC+Uy8BWcAA4iDVhRiAdPcn8IZHdfoZ6IfH3FUoCXmSY531ceqdI9T3Pfu1WJRgLrs6x0iLBQFYcPzP29',
+'N6WcLq9E7FFhqTqcG4WemNHB0Z4l8J1QJJkj/L3izdheZJo8wpnbe5O+fdSuv4oKZ6ekcQOH5h/KdSJ/5X3Wj0uVLuifAABHf0MH',
+'O+TWHsbZuSXwn3lHidJJfjHiTbKZQm+p6qvB94RqD8RcdQeVA0EdDUjlo5enjT98pSgNzMz/AlTM32RV8bP7NzXdn2PsnSY+XA69',
+'Thx/wimED0K0my6rD7YvSVrwpSzbxhJJAeiQEE+BoizMSE04z+leoHVIOs5k4tc7UgDYeT32+T2SzNgDvbXtKFLfxpZB2lrxkW6L',
+'k8Fg7CYazVRyVGdiFxBBGKlBMw8vXQm5bddYUaVnwTZmrcVOm96G1k184xQS1UevsagLCzwISKnOzIDSQ13AwheVDp3WdvrFl7rL',
+'LDZnKX7WaMd9GncbWJuIME50a0qAbMbAlFkdDgX8u/t64vb1wL2xG17rxVSyl24QoBzVUd+dOQdNnVQU7iLTHcPVWg5stTkG4mbS',
+'usGPFHTurAZAhgPWzCjEifWAIcOmCNGHehCVdmVTyfQSEeQzog8QVmACwecOkIErYOh1XJg9QmKTbhaAAE9/k+HIKP78iywysQDG',
+'0lyy5pRMcjqs8LFRTDGGjcfTpzenjswH4ypxpbCcTV6/fc+6np1rKbWAJ2vGRnP9xoh/r1jNt2FDRw2c3bJSH/oqtnKsm5bDk2/w',
+'ymQEhU1b8AAfzQY3vGJ9yOkEFfhJbnEC/hkI1LqG5hOT9VR1Co2wRGIRUWfVE+g/jua+Z7vMNK7441CcKanSdusaf8cpppwbNjMQ',
+'c7bkxCx0YBhZb0cG2iXEPFT10XPO6xoBCoU89AGqTbZPv63vDOdyDj5qQ5T9J64/MMlioaGWxRbD/XTN/cXNgIxkb0GME2mfcNsU',
+'mZ+vWEWUzJgkde3grSqpIQ0nsLtYP9bckFLm1Z35c46Ob2Ha+r98bRL4HXlTqqSoQ8V2LLtKPy0ieMOYNvQPEFP1OOqs+reSHEqo',
+'1FKEsX3vaMcV1cp2bwQTPfF+eHL0LAtNBQe3QqEpxAmrW6T6WdIT6CcR4uZhL5LQU47fW5LCkvOGtVzs+lUAb1peflbdFl8kEoz4',
+'bLrFKl8z1VN+EAAAA5o4VG87S6sfGOvKvFiUa2P5Is8Pa92YoeaJGb5pvt1+Rxscou2C7vyFzdCURnpgO2G79Xbqdd7Bu0nnzfoi',
+'IYprQmAAYQTHgxEf28ONMtfaGsK2Pawv22t0V2L94Pyoyaw0qH2IJxqRmsa8fWtz6sDvFFSdvOQT6u0CzqBUN+9Rbft7HHhtV7Gx',
+'b5q+LjU0E7+5Op26/H407BUvaPqXj5Uf8AXZu9b9FDkBqTTH+ZBz3G0yHjr9d/UuurA4FJU4Kzc2o6ncBDX5Y5bOzwsL8+cRPZT6',
+'/dMD5sHtDnRouHrWpv0vxeImvfBDXLmQCA8VyWI51Twok4xbA2ULe5V6iWVrA1qNUM49dvSV2fW28BGcAVwGpISOvkP/SJuKjqz7',
+'7UeEW2XC9SjCmbe2Fenb11Q9aB03Z1Wcy61S6iZD58qhL+lePfUt23wsYPEsqQcYHRKwcISlOA1wOrc4hT2ES2XT/yZhctqb+OOq',
+'O74zh8q2RPuKwKx+4+sUax+CGAAAA3Z6XIyye6xsUD+nxzA9Fv2tZUPOvs1i6HNJw68aEap3z4+61+qaRDmBxAIdPNINr0kojsvG',
+'LcVbKi9T5L97VZVHYgwG2GLRHL3obHormo1/ChzYbOM7K+5uFyh19hFUacX4AU6BgncZXzPQHi+VM9nyCJtFhaWOh7bv67h/NOAh',
+'AUwt2AKEoemv6HrHkZ+cslT9xtcc4zStq0pLhhmItr3npVO927cud7csxtUnjbkxbdAnyPysv9d+mOnWBzjbfhRRocpP9YyKKHtM',
+'wm7f4lOefAX/uw3HfhwgE9LLlXsdqPkoYquqRSXQ/oOr+lH8evVsD3Q/e71G9xdpH8zWFpV0VyedxnqeLWkj75rfoV4rPcnKhGcV',
+'CpO+gadNlECfi6u5foluWA7lD0AAACDp/+lJ5pxKhB08gGuU1Nl+H8I5h7zKRot5gJVmhYsA6f0EvFWDCJOQ4P2Pv4hSOmZgBWnY',
+'7by9SbalsooRHhrSGXSOLrmk6yRxB/u7bAeoeOpJH42GimEjCaFBYdPv6JuMOw936f1RIHzaZ8e2Pcw4DQvelX0uiP2mv2FbCRjB',
+'/t5yB4oE0rvVR1Phh/fRUG4Nzz2lGoQRABm+bu7H7WCg1eKE7lR4u1ZzmGfAhU0L4diGlkmQYi2HOR14E9Tal6bxNEVTWZnwk2Zh',
+'kL8dLZ24v3cEf0rtAdh3exFTGs7khhjqHAAAAABqvTgs7GT1ePXTTnfORsQe06GlTQSXu4VZzKxORYlHaAvsxu+gwfiA1opr1vyT',
+'kRNnj4dTCFBGjmV4qbkUiaS1J0FWIGc/DC66Dfbt7mjotmA+SiVG820aOCUFK0Nj6URUCwFJUj2dUmHqjBPWAiTkgzlJ5sig3Jd7',
+'I3KHjAN2KXRk1xOoJ97j6rYOtVNSWodDd2OxUSAXgwxWdOCdojS/yI+VFzY8mph07E9SsWzFmvrZsIW+ATWQhduDK/UegBPMd5hB',
+'TTAbbNL495yW8hrzOTD++DpTZoAj+Jdt6L9qBGKKO140CDL8D1mIeQb0mo7TR4VHfpiFoAAAAgXnvHWRfEO6OO4CXq1A7UHl9YbT',
+'zFS3BTJMu49gy1zr0ocWVgfPpyw9pyKCoHSOabk5LzmI/Ihi4OaqyG6ZO+ilRuxdKbZ2avKMPoJQL3qCPl2WivJa+98BZScbuVDo',
+'f7xffb9GvTWMNJBHaCEP9wqd8ToGJQP7O2H3zAPOQF2ld4Ta8b9HpFKzQ2GemSTIMI09OhJ9DnGUZ1bTRGikxPI4jTj5dXx5iZZi',
+'zmf1dZdRV/8CdqQQ+t7S/SpQ1UX9nFKWpJybe0/2MCX0KvzJY8xxgvu4Ztg+jUyb89F520XWT8HS0VQsra598buWiaboQp6hkwwV',
+'pahGVsR2FExHvU/up/dOOdGE+B2EjBk5B+iaMBgbkwEIHp67vTFe9guO8YPPbVZDZJEc9uB+s79LQi5YRb7MMp1eCiX1pStz/1fC',
+'KaBL056umhzmmp2Vxsp3nsW+/k6dWmo38yKInMLaweEyvC6/UoQYjBLlaa7V39d0sz7CkpCkiZO3gYAAAUAiZaZc9ZcJWeB8A7FR',
+'r1Lil4EntuMbq0x4uKlt1wPkBi/Lenug9LcDdKbyVpczLOWW9nzOYYOvMYc0xM0SQ7pko1wfYfGdpAJtPG9TVaMr9J49bSD+o4yw',
+'xhO4kB2gXE3Wu49cOe/0VvL+QB6xVcScRqO/mamQJtQvXLbiwvWnt7slDgFlI+AWePeGEkGkswk/phHB0P5V5r0IQ/cPSPwKz1wN',
+'ZaQ9x6vGR051rsE207XtB15sE5SRdpUhJMZYe1JvmMDfbbLUO/X6/fn8ShsJmEZvThRzrAPe8U9OIxRHqfeFBsbu97yfi1f7jWVc',
+'bBqaBAxRTboYjIronsfyd28AiBdwpmzBHI+mOCH8Mtm48vxOm8B9o1n2vbczSPw5eKhGC40YSXMMUdgKM39bNLI1OAKsAAABLNuy',
+'Yl3Jsg7tsgivGcG1WXAZr2AJdrD8+yW8BhXatBbtT2/25c8f9FMq3rPIc/ABp/VnGeBjLxd1aMwmv34WntyoCrazWyjlic1nerpv',
+'3LWDG4VMo1Yzas6b4hCu1+Dyq/hUDEd3d7zuSrvkcoZZjErY73wW0Vpscg8oYM+naBsuKZ1QaqBp0zuPGGu45jAlw/T8momnRndb',
+'nnnW1yFM6SgN7Kfg8yF5eBaAAAA0luVpVZuYPFmmHXz2uJAgVi3gx+ThiGskjDWQLF5TvSivILpvhSwJ8firHcXqNTnazmlGS0zl',
+'kY0CikW2U9J0be5dnxRXunrmIIzlqrPMQbfyYrhPRsTUEJLuG+DOZG1JE+bJ0QeRLZ4/27GZMKiQd7MZp3uUGykHoe/vqg5aN9cg',
+'gP2Zaf3zEO2GPys0eSf35nJDZq2LjC59T6hB96rLfoC5kI7zTDX5Om6U6TI8/RC2eAulCsSqujgOsXtGj5ueEftA7JA7jw3tPRBR',
+'TcRdrlEUi0F3Vd9vmnVyyNKyMzpmzQIQ+Gsw+snEt5O58jO8RVv0bW/srrXOTcJBOXBikGrDjMCPHz1a7ebEY8IItrqOk6hG2JRI',
+'Xaviipe9V9rS/3bmEN75dMvVhOiAGJ8idhadKEuwOHIvfV5IX2jvmAb4f7zc/8UR1YmGLSbAArYNivHbJk6ie97nWPnU0u3GzvOQ',
+'8PdCNQTiCDq4blT2/hQcTLikxm6uLZAQKtP3Ie4oiBNiMKmP6+2tEFL+Y9FPDEZgB8rXzRRuD+cv0vUhVcCDGUYWURS6S+pffj3t',
+'sb305JkWQIAAAFJidWqWik22PFcdLK2Gx62+MvvZOFAmAJPsTxXlYyHJz0LIvR3aoprS6v94uOIV2JuD0Us9C04fUCG/UIHbq6gR',
+'BdRUg5u+s6ic9ANM2FONv4Xq12I7D4xubALBUvR1Fu4gAAQMM3F8AWu7YHb8fEY5c4v58uzUZjCnmEm7hp4xT3JfsPAqzVDwt1S9',
+'H93hVfd9FRPzMsXtNVYWKZSyRqOQz3q/G1IYo8QYsupmxCP9BTFtRN8A1HCxVXLC15075DwvOW8gk2A5qSQvrZb2bHqPtPDap3Wt',
+'txlF5hEv3JM5/ZoqZ2rp0Ppaidce/iGUKx/gH1wAEZXRGCdV5UB7jTjTCxTlh47G7KD7KqFEUFzD3n6MKwnwg9UNZDMMa744dBce',
+'UlFLJmvFxg78u0+u170gSJb7gdO/lwpS2DzIGfOTbDnpBJVCo11Mg/UIwePop7V2rpEzFuri7k3H8rBIfPP7om8VmgHJYAwQOkCv',
+'PC7QPfU+7b7dDJo7UaWc3NrK3XUJAR9e0PUEA0/9xnqHph9l+7RMPzTgK0HTI38tnHAQbG+SsAZp1KLxzO0X0cAhsDWOqwc2cHno',
+'+RW0uL1OkanbNrt0v+DOCYtASBf4V1iBE8TBxv+keCo3RCW6l9FrSF9HB8WUPp4FHeelxyqJOkQlr2wA3fC5twobuqFbktmN2iAh',
+'BCfXaJEEeFBXkkos7LxojFJlUIkV5qn1WATv17qzB1K/P85iOQp5vB785UE32ZXHjh/hY6dTv+7wX3d5T7ATH3lQaosysBKPBljn',
+'RUi5ijXNZYSAP+S9/Ds5OSHLOy7kLXG1215LIYOgLJY/rjiLPpDAjYx0VR1YiwDL8+gjzQ3eJOrVTbTZ/DKg7I3ljrh+dtbYNizB',
+'PNmDDQ/rmlEbdhLZ76FfTISzPuZ1Qkqc6RXD90Dn6ZJyda41YHUPbGzS3h4EI2Hjf4DhS0GTfsK1PBd0DeThDAW4JfmjyXE6H2t0',
+'ap+Pfva1VdFb5tJ0y5jGD0MoZc3nzXlilh1GschXYtkC5+EdPIFaEWxA5rF7oPBSYlP4zi48tHs+Pnvmbrybv55vSV6kDagULd0o',
+'lutqYQ45XETe/J3a4kkex/0i68EJUIXqNtfXBHULwlc/kV0TzRysym9vCXOxJB9YvKW3Xxwae+l9k3ABQqxjnivkYW3Gk8KVExrp',
+'KPFJoLrx+jGuGXLF3xtrYz0vuwMMjsXX/UIbyWRG7c3ubDCohRm8Y8bhbx4MdaGLkP0QUki/+oC+XYvNaDTdafe+j/BYQMNLLtch',
+'9p3BKMgwpr5tN2wPHVEmB61dPulaE7y3wSfbj2RvQKkd7h+43SiewtIaORpO/3aWpn/ub8x7GCfh1ec+c6gTNiLODzlmBRFt0y/t',
+'kH2LGMirHkTqQrdP2UKFLT7D4OBj3XptlvCI608aJaNu9SEeSaW0kA5PHkNPoMvylnEjRBcr/VTRnTPSlAtMTeNZmU+xoux+evDp',
+'IqIxGF5VsYysuIC+XujC5fkYcAHlnIRYWDtxUcIE0U3QxZvH4FM5geCB/PlCrWS35pDG7wDvZxLq+k0gUpYz5sfhvWLP6/s7WHQk',
+'l4ps9MfKElrC0UhCBRUIEqIeDKGvO6EEMcC64qadpVXPHjE6zWGJ7I4iC3ydyxku3V/DMf6FAFA4RPFZGnzv7pSFbgr1T3N6fu4X',
+'d3YVt5lYmaaiIVh7CT/D8bFw8LjsqCfvTYSFlwQTlwAwliR0STBVciLuqX4EwuCizE06fA+VUCi10Zp03Hoc2ySxuH0sverjIOYd',
+'b39bxgkDOfFNTVF3bc9ArxuIPRSd06ZfynAzR+z1eCKBHV8ueJc4isDd+WwXERPoRDYK5Zq/yrYeT1cyDLFQrKl/A/ger8lOnqzZ',
+'wbrn+zFMFWH5pFVHR1Rsjn74QmRH/ZJB6qX0HpIscCstAmLuUULFWxLjXgIvdWYpFhde5vJzhlQMplNpnaWSrQ84AD/U/6+IQLBI',
+'oKguzmTSTCLNrbEH56mTvTQmphxfqA2XbyJLmrtae9YhkU7Y5o/geCIC1XJqhW6/75+dyG4KX6zzUO6dzZaE4qWFjdXfcK/FaMNZ',
+'O7mVf0gyG2SXPQCpK1fNijcu5b62zaIdl3N7lHM/MUZatEQToHicEfRRP1lSg6cgQTgnzn9XWSNdOoxkc5QEgi942cLlwZT8r0pp',
+'7cY2HWSBLj/i4UJgMPCaTVRBxIoqTaZzx8LENb0YEy7du4yAvidLdCwWmnjIUIkniI5LBJGUqIGrk2tmatl9UOAKxhAUhciqvHlM',
+'KHCqexnmiZ8or3pvKriO7QAaCdlWXgUxy4Qvjhp0gHm9SXG6klJsNjC1IgQAofWtAqby0MnMlRfA+N87vDQspLrH4ohwXRlD0Ow7',
+'AjTFnrfNJyn4zn8vkDZVR/LED6ctwxDP7AepdqcN9JNHGd8PMXLKajQZSakDMNoEKXNLte7pkSnJHXOmDTrv3v4N8cicXB9+1waq',
+'LN5xiARMBAYDmlZ2kjBwiwBk9+VciC2oISwIAP5lRE049M3Su6xIKiuC+Ug2xgQ+mLlpmX82WUwWNO8FILbTrpfA5CTRXZFRVji1',
+'aYjrAucIpVM6qOFFuhlToEuJezOkwn3OzRSeFB9ijvb+gIaHTC+PhV5F1/g3mmtGNXrrjsR0ypKUHNwM6dGFp/Eeq4th4NQnjrth',
+'epFAo8Huq2WUYNkdjHM+5QjNpzSuNo6U0IMhqZO3tgXZdluA1w39nxtV1ZLYERHlr6OHcUwC9jC2lCPdNardqOisfmBmqiyyseBl',
+'bjs97pE8DIt+RjqDKdteK1Q/yGI8Z4UuN5U9/df74J02Ytwk67Oz9RgjNkRNCMr0fp1sidFx2ZpCS1R0aEGMRm5dgRYlWYOhz0/J',
+'Roogvz/+oG8ZT7+blwCG6LnYI8uuviatI366tuZlceKG8GbHtR1ttz5Vdume/J0kn4dzIaEE4fJKtHB4cVBYkpqGviazPrMsZFsG',
+'cVxbr33Wo9lHbAA1raBC/UyDjbYQ4lyGFb4OYme+mR+3TvU+g1hWdoERDW9gWI0/mjInlkH89xkNPpIL+kXRdGFZUBUk1Mxu2+BR',
+'ug9MNbhGldSo9NKxiBi9hIsW2lHqYikgnI9n8JyPZSKXKHO+CUBnn3U5g7zddpTU7S7Bf+eYlRxAv0NP/1I/7QCNfPMoLPfuOTZ8',
+'J9cAJTKFH/ic1DeYo1FKOAotbdmwp9G7pqxzfslRojMqDmwUvtQN+m4Y2wvQrQcr6q98KzrTfqOfYiFqjUsVDc2YO3zgppbYHgoQ',
+'5wUbC353HXYQe2We2PEklIeQkZavVbvK3M82L7opwjvDHe/YXBsYqP5/mweVWj7ANeRrrU1crwaqODG1OjU0ttkOXaaN/VRFm0eH',
+'AS/ybLB7JAe2xtochHmVVKHGH6Mfs79tfOueUAHF0N9jgWPrLZvzcF8UI+V9mPFU3RGu9LsKoVs/5lYRjH6byF2uRQC2QR24S4F9',
+'k5NUvRUjlIrXchGOYd9M7dv1CU6CVMn7/hxxMA+jlMvMZjev1Tzahgy/6KDBQ6Op46d7esWcGz6/y2yzlpXsHih1Ez4FxQO3EGMO',
+'WTPgbcgq4tdutpbyNxkgzsnnnIZVyxOz/o16UtY+SxKQ4aGAX6PS2+fw++9ZBdiL+eVL2+pRdOz6/lwqXSQK2ZuHkv0h9bRvPOI0',
+'Nqg/RDHKwXbMid1hG4w0UhLgPHx9suw8h8DViz/bs7wC65t2foa2tq+uWSDD3vQMCKfTWMFWxitBqhHiBzu6Iz7NWju63MMUU82X',
+'4Wjh5GvTlA0nscfZaOdb6Ot8kcA9aCmEmCR/tJ7CxTrkYTwaTaA1q28F10F20/MHS2FJnPUh7W9M+ArbHsh2xFK/HvnWpC8Dt9PV',
+'XfUkO1AL5BkwZA54WoPotYOZe0jwTG8pmH+q1P54djxqZ/yzmFa0hAN23krF4h5QqZHb75SYYHC1GEIr3Gfjzmnb238Y99e36M8J',
+'/eGiPcdN72vuRyfbzbgJPBidLOtYDjRmzLSMP2YA6HWAHvVjci84aI1QVmig3EArnV/XRSxk2cwD7shEZUfq6MXUh1OInIy+lZSX',
+'GcQJIe43mT+36n3cuRMrDEM8ck8KzhLcTtQ1DYIbEn/IvgO/u2LeDWtR7v+K3Ym8MjMGOE6hf4JBlFyBYFaKjgDN+zc/0zYByMr0',
+'B07u4t4bjvvg+pdQEkaFtSGwBjSMEkn6gAAAAAAAAAAAAAAAAAAAAAAAAB/fwr2i57lPRsDWJVUsk1fVojpKmOKovthja9ApA7U4',
+'RQicE3OeyIvoZjILU22akGTHHIiGibDDk4FpSSCfcLFe5oUBDgmUBYWr+33HVw62obKNepy5ii+AX624VbmUQ+lx2ytmqtap6xzj',
+'dLCuRw+dH/GO/GILfOYGYg/jPIx/u8StKmqEjRMtQaRm4P27JUGn2Q7TDEC9f05xW/MROhFnmKL9o8mNFcSGvtgTHx7NrXnqkjpz',
+'qK6bNR6+oiiFGCss7F8ox1g3D8czM8ouBKrE2pVNNxBw08rwjHn2tnMZx5mTyCyIgqmvzYS/2MaAd/IFpHL0l11YqBZ4/2KxKcbZ',
+'tv03AJc/Fk6ui6U5qU+z8cH5Aay+203XxUqI0rdANQBimegiOJwRT9fffT3/KU+apr95oVwbPQtacTIoAWCmwOQbdoqh5poQHCdF',
+'dKk19n/C+dlWEmewq/8gTN/IQDnF9CvRq+npQMUTo5yEYSDz1CKvAhf4heJikjLs9eRqA5eXbhN+9VFqqfrEm0UQ64TdxKx36YM5',
+'LYXzqTMRLDykuhN7yYqfpd/rqdQWGM/Bdp9vUTnyXhGQB3ss/okR6Nh8RhNdtIRz9eVHM8yZjaBkvE3//lVV8U4K5I/CI+EKLkJX',
+'W91Nc1hZiIN+wa3rLCv5/JQOgdvvsWKISbKKYLsCQj/7XVSMWiZaPcA3M5y4GKytKwr8hq1ZEdqj9ekIK/U9U+ooht7wwrg0dJVV',
+'eDmAXdSmTRhL5N3SkOiDAb7PvMpTZSXeZaHc9n2535gDzyZESs2mBsE9e91ra5uWFfYnYBQK3+c/G8EAPClfkbOr3rFPtYWhpaQm',
+'MiqaNrOmB7fOlJaVhPHqn+nxClG4FEz+AIyVv4JnM89zzIXAbXiFWFYh5/EdcaR57K4xCWJnHE+VTsWROeXROz4JhiiLyGJ/KB0G',
+'eKTwzXxPm7E6+giFLpVo+XDKzV3dn/rN+kzm4gnmkFvJChTEuom88ChHvqAZ6/Jyxx8N90M8aA3/Qh3y0iJulbGN4ciCAO8T66iY',
+'oplfF5cWyrebWpXLbF+KaIRJ00820w0MAT4BdwDcImHxkNr8Xp0ssKCrhix+h+YrqAU4kJ39cADxYkbQj2Xr7g8zjtpkKsAI6Lrg',
+'Y/zR18Yb7efcnfisq/QNdPEDAyDxVCH8JgtPEWiZz2SgOeN1bNm0LpqpWVuS0ux55w6NGpCR40n0X3+6F2OOCb2Vje54b/Q7HkYJ',
+'j0SjGE/X+1s+qusCjXyeedofKFdRp8vMkHAD/lYgNJ1WGI34L5mA9+JePq6E/d5V9p6D7MMSro94EpsgmCiyQ8hpAVsn2asYkocS',
+'4A1lNF0gNqHJ9ak5aOwXEXMp8GwnF2yaceXFpfOdaMaPm2IrEUwl4mtbDFsYCzCk61siC4zM2s5rbPLSL5qCfYPzMZxtx0RJ4wxD',
+'5l7HphsxMWzLancyxkQNObay5ICTxSzUI9uFGccNzv92VXIy8Z0MMwm4JyvpnG8S+1TrawuzU6O93H5ZW7Wr6ULzX/uq/LtvHwCT',
+'LXjITD/HFuzaMFtn5vCMsOWYF7d2BKdgIfLlEXTkecRmmhRjfq3eN/srOKV1nXZe7INcaUjz7eXqr11jcV5g+5eJbw/xPSeL1sh6',
+'5aqM29p9PXrpsWRWaSWJ2iP4uysdhsiGE0g0DWaVGwIZRW5s7Mht5769L+dz5uQbYGadyOW6nY4whiW4MHnSOk/e98kdu+zflphG',
+'YhDr48jIRRND792p/QPOpQXQbUOS4vkJUT1b+uMErL+MX75ZLjZW4KDw1I+p8ksI2wHHksBssOeKFbLnHaX+WZGqR9oiILR+X59m',
+'SG/8Feg0/SdfRrI2nrAW98o4hsfc9DsjK371PcCVgGiXaT4o/qpj4o1RgJS+duOV5ZJfQ3CuzLp7G/nr0tG8NjIcun7syvggEI+4',
+'CFIsoxoMG9ac9SWs6FuunpIfaw2yshlSGy6KFIalkFk8rl0xv80ySliWPFV4Uui/eWZDCZaebNLMf9yjNKOf7VJuG7/863P6e42+',
+'Rt/KnTyhC+lURlrdTrBcHjUfAYsPLIkfmR3zRGqvvrrcGMZMztHXcEqyE70zi6HsUmLVDS5+YGqRVyyRe1zsWHAAsZsKpAAAU4AA',
+'AAFbuvp0Eg9gHW6/GMjAl48drRrxd1Bgt9QPBO7lixkGJh5GWE7ebjOE8pCAV8F4K3ZUqTD/NmJLIPIhD8Z+KAbm6FRLdp4AAAAA',
+'AAAAJcrfAc8M1M90GgrlY2x+tY4YwNbfckar7HnOQrsvaTFdw9OlXdXaSXpftUv2qX7YvLoNBIFvNeIlmutapUj8ihZMZhiBOAg/',
+'r1qzVFC+2UtwhRcfyLWhoUmGdDqZr2Y02zIeZgNqC25Dxy8jehD18R67koezEVazmVKdaiC6X8skwOhmmlaq7nZ2tBnlIS+4c0mB',
+'ThOcTJOUbrUlIf43X/VkLxYmwYqh5fOxZz3UkuAqbpB1hkHTk5OAACfS/zpNv/a9Z96HQPGZcZLLrRMC6xyjJeBJsHXdcFzyJ9cG',
+'8uUxfU9fCVaSKaiqXVBQbEAm1fr3UNgV7lhWTdgADo5ci7PwdyVXKcNsJcInkT3tJfegdWDSiTKnp0cQ7HaSIBliLuz0qQWn/bPu',
+'kpSr1gV5iUXKa/U4PXLlVgWR68gRHGSWcrsgD1EV8q1b7hN+E3UT8mO/KZ/ZqeZYKl+aSKLkznFmAf/g+ja+4FreW/IoXn/ORghu',
+'SzvWHAEOVWQO4uFjMQheh6VVIrADG6z4JGOjNj7hD5m3kJ5GdskfgvNeTTjzz/oMqJQpyyRtF8bKh+RnMhjL7q6q+Wf4Gx98IuQS',
+'T8VTxppanmqPUQaZjiyTtSO3zZGxeYLSxIeIVjnIs7K4q+6DCr+gGWHD6yFDB2lZD34QfKhV+DNHUWDsiuv2FM99u1XAZlnl9uBW',
+'s94pcAvvwGnTzHdojz4RMbqCJzj+z7OGwPTXGookCQlbU8xnCvxaAif4wA54X4otL16xopQcegBFL+PgXHoEwRFBgSScflJsf1qk',
+'QArMfEV6RdX3tmwTEK1JaX74u6g8cxcKzesr9/UIf4CH1Q1wXUEKxAUYz5EMyt0Et5v5YoUBr5XupejiRzIi+FSw6x462PAaghdN',
+'7DYeTn0uFQaKlA9p+0LVQoWuFyrvSPzVpuIp2lXAEV85zCfc5yo9svPC1hndBHyaZrrg17pFPZyNU8ngeQbkLP/8GH9FT6E9ccpC',
+'uX94YQ0b9K7LFc+sbv5H6nIyA59yZvrInJpZzVoCG3lnxrc1OFKDGFOaScW5Jg+07GBDSVBlO20IfwOGA5XnyW5EZh/Er4hduNrO',
+'AQI1nphc7ILJlOXqRIVkxIvDDfFJUUznsp9yK2Z54Uibq1/TXp9sDzQeg9DN0TLbxX/opqXqo8apKaFxDqjOdnhN1SSr0OaJsgMm',
+'7VmTU+WmMolhTfb5ddlYZhJ/hmEu/BFPWwgE728QcfTz1bn8AwvQy2adNiU7qjG7W0pYK4l19XbG/xj6eAN/hQarBZnxjNb9ZawK',
+'8C3w4E0SMMxr4ra/WxITpAxJhj6AIVmd5cNW0LpmSWxziXeHpWlwBnVFvT6KyQ9mb29cSQaxDAwjzybcm99zX7Oomu6RjD+AdjoK',
+'LMEKGs4X44VuxY1pNEH+MJWjwftQEbP5wUL6SRfSLlH5wBWsDK0dePCImBYraBFtGQeWQ3Cke7T2/YqtU5XMFY9xZqSUEHoXLdlt',
+'kD4igvrWSTm0yPXUg4PjQzDwQ7wKEXNQq8+zIxzXCFCmSaOkp8RYIgz47JJHElvTwK3MLz+5duFzvZwKaZPJ3whNmgGGKNjqhiVi',
+'ykb1MPSuaGMSXhMyxhbqwvURY4AnneECdPvSUWSabNjjNmyVYbg66UIS4eIeswtPCO7dfmrByrYnadqBggBiAwZGnLQ/vsNnteSd',
+'2FbX5AoX4b9xbRN/cFSINs+oOkmKyZaz0BrDegoMSlfxkqMPVv47NDMdlahvVndSBdGH3c6niq1HH/9roXc5QS4NVcvey6kb21Dq',
+'Bd4M4uH22xKzHCVWBKJeyQsZtxlF/MB4i7i514DhIfOgpbIYuszOcqb8KpY30/onKC1CPnsAVEn9I85/k5y11+3ZIqJ39ejyIO7m',
+'adbXrAqq8Kdqn+o0StXgjo400L+VvKyIqn3KypJdwuQuya73RRRoEE0pgMMy4fXcWi1Xr6ZcAk3Dxem+Slm+MCIAJNMTaRPAxxje',
+'8aPjg5LqeoX+QqUKaCumvw2iu5B2/J1HZFQlR6WLC2EiCzAcpBFJ2dqIgNncxoD94Qc11NRdj5hsnJ+WOHh6knk9jGgIWM7e/9vO',
+'OhQGOelR3C/zhpytRdu6UyH85EmHDcfAR94UWs1qnBqTlP2zSPtKWlPVJFa1y4UxUk6mqEelvSaKjRY30oa5LlB/6cX60PLgkTVo',
+'1KNzeALZrZojq/eWBTjZ9attioRQK1k1OYYHFuXxfUJaGBsxjE36q0Ddoa8JUJQNLSERLStUhcClVIxEWsd6UWA1BxlzO2/R/6ah',
+'Of8nRXpicv+d17BZ9TORrC3IpYvlWMxyHJu+NdYHDCHoUHcJiQPGzf4ywi76wHnYohxLOEZmc+bGCViZp+S1UPTn9WR2A9kZAWzT',
+'1qKvxbzJOz+7BQAFyakjW0yTbbp7WFHq5qMGyLEQtXNSkyY7pVYJz5PMTmGHeZo9ecGtEl6w/HmDe4FCtXw9/udsWAj4BDd10VAm',
+'akBwumXx0Z3X1gSdEMyNYHJGFDYLOy1rHVxDvWpYfYtz+HVp+tcB8Iw5MO8TfV/FkV3FQ32Lyf1FeZ4c27COcbS5jvkHpanXCdU5',
+'dx5EdGyPplib9+KGdPlYLib+ultGyTPwfFCyX9iVUPBssNc8Jqd5REP27+78gVDy199UeaqAcKBcvs+SDT7N7B5pNXbzL8OkCLcP',
+'LaZWSVlIFUFKMXvi909c4XAGVkV+H079MzsHaPmv8ILdcQYyDMDhZBW775WUqI14Ps+IqFfeO4ONuGHWPTqoWX5TzP78y9rHDgnl',
+'Oqo71N5iYxboHCFJgGrg1NzztlkSt2+Nv+P+73i5/GRv9Eucqon7HrH7toFNCTC39RB7xVmkIVNu9g2nf7BeCT4N2gRXfohtkIpf',
+'g7+QMz6ML+jx8XKv6MWsA0aweTv03aNPFCmwuNtW4eRSL4mzHBnOvDj7bcNpDoDG3CbIn2+Ab2zRQ1zJ7IOcrPo62oY0Hnb8DChF',
+'H5lHyBzcIWIYU2So4BiejusdtzVXE4zvOo3rj7Bp7VeR7XZWPBonExZncPvHFw8rvn+/kmDVbCusfGc0cidEjkhf6kyr7aypzvSa',
+'cZ4sFMsBKO31i963pC1sqx0SL7x/DQl0eAmoqyNzU6JyX9Yu4gMdjvpeLNKe3I8x+ImP9AVSswDOXaYjlyOKMoeN4Ps1iDySbiXP',
+'Td2YM5cbyXGv/7p69EJArs1iKWkcm2gJmsExoN8R1QL9FI3QR00jfkIhShNjmlsI9GcgORMyGa6E2X5RVcfNVEN7/gFBM7DmteZk',
+'ZVulptLk8TEJ2BZWMWj4Do6CzghwHJQkCb4WrdTHZAirblkSqqRw0USPW+dMvTdsf0VOz+XP9ZZG5S27F9hz6muJVPHY/AoDhG79',
+'qxZEUmv14ouPXM4sx4s+fNaAgBA6ygWrIEV5E6K1hjASvD3kasIfWwZLsTev6tmdIagA6iUGyoqgj3DyRdZ1b1vMEl/QiIEA0kEp',
+'zi+Qv4yRgo1sQ58EAMg9cNMiV4ylnrkM5XoSROijqX/UHuF9hgSGaZ6I+joAo7hQToiccfu989qmsFF9/ga9ARcQrBn5RrXLc/Gi',
+'CAutwwV28npBvISBADdGrPIcYFW66bjYsH38L4PJtP/IXSFZrdgTzSdnXwxJUblwGdlitD8BTHyLX+hETnb+NWYG8+uGwYdLntz/',
+'bYW5c2xyjlOQLj6giwFDFGJAe92nsm2X1o5tMLBHnRJnBRiHxgKz9Im2/qFZAeCAuhrSJQzTSwWdX+fTHQN1/ubMCSuvGH7BzEvQ',
+'cx8N3ZaZUPIXWVN8lGbmh44AwcdO5gympXRX0ktFZsIZTUrpaiCsckWCRx8Hm8SJ5lLzZM2wX8k44bfACtlWDzWt9BS7zIbPVwrK',
+'vuuGBk6WOtrVnFStEiPXLOHf+LhZppE01xBFLrr6YFDDHF+g+xS60mAnuC5035bUhdoTcrBvw7AhoFp6v0g0kG6Tcq4i38+f+5n6',
+'Y1RDA21fxq3/QftYmh/N/tFXzFzc9tv7gVwyecipgp1iIDa+0f3WRgN7Anq8Yq3yQBUhLm3ieVI2EB/Z/u30zfKm0MTEWOYcuTyL',
+'gP0HP/+g0wCARhKEJXcKnAelrYJhYhFF4PeTvS7qVMJ5bAfBZcGfIYm9Cuk33qtpZd7jt/twq17DX7Ldt+exobWKxzReWfUtTK9H',
+'Ofce4ojqc1eMLHHiSBMj+/LcUnEtMKJdwZeVyRtSbCXqZaAdxusabMxLIbFdruYN0WJpbuM72cKGsDYXKM2Myj2BvheHDHDHDkqg',
+'81H8URQ7uzI+2IwEIKgsh1SBxnZy9O499yE2JKVUlHGMeiDPky12wA6FEE9N7zd0uKQsSZKf8lBZb0Txno9MSWeZ62I2nWd/Zlwh',
+'yOwEhqoBjTtZqdLIB6+VGZL187z8azdKTvyCVPRs0PJBJwtGqj90arJ2HIml8Wli78QwfgYqWoy9ctw8kb9cV+7JaS7kkMUZxvko',
+'IyZvfy0lvD9RQRy/lBt5e0YO9OtAwp227/OnbgSUgKZdja9PqsCXm1Ow9ERGO1PfwXnbM1v9ZzknJSJB8Y8asDtfRe5vm6Wz6pD2',
+'xXOGzz0YjDMEOiLTEVBWbxsNkxsM6be3+ea68sZjEKuB4aNQU59u2+waPU2C5AgCGgoLSKkEYtknvc6/KQiyCBAqT2WJBAz9DZhQ',
+'sx64OY8OMvQgrBceXv87Dr307Ra3VjhiDpFzzluTQPsnlXbuw3cvyfii/bA3m77Zim0zSRbL+djKAopAYPfQZ7b6AYmFe8UX/zXs',
+'oKbcMG5Wm8i4AKIBWNUBOZcKxRGY7WEldn2lWKVtC6Jv0Vd6GdaLcyhWl3NeTFIscHfeEs2WWEjS7NgJEEHYLN7VcEfEyAptl1EY',
+'NZSGuqIlHDPZAffHgvvjMXD1MNQxRFqeuXlvCFwqQJJm9GbtYbTkXwUT1e7EwdAh1or+F7JJiCUDe7qnEwP8FyqCAMKquMoGx5VH',
+'V675mj/ZRxO8uU/KyG59ZcWzx5DjZN3zy3Db1s896SGuozuVc13AJlgDMx7ducinV1VlSjX2kxC2amIO3O8cbGrezvihr407ATbN',
+'Q5YMXpJz8zXbz1av5DilHmXGVu7FByShcA3oYzg13L1y2Ue8iN2bH14gGCtxIN2/fZ8AJqttaEApK6mxSnpHvOsTM63Eu76d/qSp',
+'uaGbrHre+f0rAI55UYjHG2C7eRyYqnKO732EacmkkZpA8T0vbjlot1hCxZEoEdyVuXqq343ZH0rPCnN9fOMHQfuskBYqCrKacMde',
+'FWorbsPS3kRu1xO/nMlP+xYjB1KdjdTyy3lKQjdGw1mee3G8pPeWxgvfqhkUOIKQhEHHkVwrsLBZ59wxifi49/CQpt/Gg4fW32jR',
+'IVrfy64x3X1361MGX+/3fOrNMIgCzlA+4NsMjSvqORXepcOCt1QtsOJlBmRgORVG6h9Fl8ed4i4l15+HMe3qh0ih2WiNy/rDZhx0',
+'gzKwoVFZIkOUN/74FbcPkLzbJtxNC/eDHPc0uAoPkEJ8cBFqQi2+UkTXAG7rPu10ZpRm11Kq6OA3dLidRpehnRas0/TvprRvj8hu',
+'kn9P6h/GSXn4AlD2RW7ldRZ9r6v7e6++TRHHdblzmqRzCNiob6/EqMiQ7gO4HOjBKbUainAF4tvQWCyRkoJ2AHjBRAPv9xNTkZir',
+'xvohHEYXBaJGUAAACGiRg+6cBUCAmD1Cy/ZWxyFdJ6fCM7/XoL5nQj6ZEcWpheUMA9wNyXbRhwxE7AucrniRn7W4dOFT89CIRSjX',
+'3COqIN6oE2oEiVYUFmnKUbUa6du4KM2ja+k1SNATM0ASlD+JBJvV+PJ1V7T20uvbGhpmP/A4d0Ngv9+ox8A/sFm7dpJPcwRYG7dM',
+'gOxDd/aA5yqNKsscgMtu5dKc9ziO0fQJrcDaqCN0RPzEFSxv63NvAXXUM6UVxatSF2iE+hk7Jk5qSe0KBAkvJypztvxZayCmkiLx',
+'Ghdb2VHiBIiBNvUtmRKqi8qhTydEHBREwqCNPc9FHqCaXTg+2XNAPJhwujKCNAQ1t25UexcWwDl5ANK0TA4VKbrL9Cz4c17qAAAA',
+'ABalTvPq+g5PcrI04oTsCyEvBcOz/TWVUZXkMP0qRnfpOE/RTaEHnXKIFIR7HT6s7tQJk4YSSbXKtuG021aWSjvn5laRNlm51t3Z',
+'06UUZbXtj1dAi388AMD9XSjNmq0d9ddMsriNexllzDWckofyCGjyLBx5K544dUleT1wYz8Tvs2m9Zv228g5E+rtSi6TGYKbdl5jh',
+'r7StxtS8p8s9wy54llie0QsBQXuhxvLf8y9vAUSFR6zZbvhtzwDwgPGxZ3I1ZyMA7YxhgT/WlPQK6OmSDcXOC5YLY1JQ5p0fXa6L',
+'AkkUq2d+lf4wuKAqyugRESpn2lGG0Ly1kqogntE0cUsEPXeAYsD5gYsdgTRsEVYdp1uHZRVASlFrxBjXXYHWoe9Vo46T6bJCjP8G',
+'9Ydv3F++Cd0HY6Jb+Hjs0KxlNVRKPptdLZDuV9FHHsm5THfBAk3NmgPFUpMnF4IxnMGKuIqQmXxSABb+AOdCxwuSAePCXuh4nb6g',
+'E7MdhVCuyjyXWyYCoTVfAGysDZjgc0tB87B6p+/DNRXFXXf4+TRgHeoneVf5a6vsHe1DwOJG3rocAKfohSOLRfATH9HNh5pLEFn0',
+'QFMbNAAACuUQbIV7s+15RBOi6DAR5r1Jxu+oNE05Y4qXPzDFXOD9YLPwAAAAAA=='
+].join('');
+</script>
+<script>
+/* ChefPlan Pro - logo halaman pembuka (latar biru). Jangan diubah. Tempel utuh sampai tanda penutup di baris paling bawah. */
+window.LOGO_SPLASH = 'data:image/webp;base64,' + [
+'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',
+'A2Trvbca0ARkctrAAAAAAAA='
+].join('');
+</script>
+<script>
+/* Logo dimuat dari file LogoUtama.html dan LogoSplash.html. Bila file itu belum ada, aplikasi tetap jalan tanpa gambar logo. */
+(function () {
+  var li = document.getElementById('logoImg');
+  if (window.LOGO_SPLASH) { li.src = window.LOGO_SPLASH; }
+  else { var t = document.createElement('div'); t.textContent = 'ChefPlan Pro'; t.style.cssText = 'font:800 34px system-ui,sans-serif;color:var(--golden);text-align:center;margin:12px 0'; li.parentNode.replaceChild(t, li); }
+})();
+</script>
+
+<script>
+/* Lambang logo di header (dipotong dari logo resmi, logo asli tidak diubah) dan ikon lonceng */
+(function () {
+  var m = document.getElementById('mark');
+  if (!window.LOGO || !m) return;
+  var im = new Image();
+  im.onload = function () {
+    try {
+      var w = im.naturalWidth, h = im.naturalHeight, sx = w * 0.23, sy = 0, sw = w * 0.54, sh = h * 0.49;
+      var c = document.createElement('canvas'); c.width = 120; c.height = Math.round(120 * sh / sw);
+      c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      m.innerHTML = '<img alt="" src="' + c.toDataURL('image/png') + '">';
+    } catch (e) {}
+  };
+  im.src = window.LOGO;
+})();
+window.setBell = function (st) { var b = document.getElementById('bell'); if (b) b.classList.toggle('ada', st === 'PERINGATAN' || st === 'TIDAK VALID'); };
+</script>
+
+<script>
+/* ===== Inti aplikasi (dipakai juga oleh Halaman2.html) ===== */
+var $ = function (s, e) { return (e || document).querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+var BLN_F = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+var rp = function (n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); };
+var fmtD = function (t) { var a = String(t).split('-'); return a[2] + ' ' + BLN[+a[1] - 1] + ' ' + a[0]; };
+var S = { cid: null, cycle: null, data: null, menu: null, stack: [], cur: null, mode: 'tabel' };
+var PAGES = {};
+var TABS = ['beranda', 'rotasi', 'resep', 'bahan', 'lainnya'];
+
+function call(action, payload) {
+  return new Promise(function (res, rej) {
+    if (!window.google || !google.script || !google.script.run) return rej(new Error('Buka aplikasi lewat tautan Web App dari Apps Script.'));
+    google.script.run
+      .withSuccessHandler(function (r) { r && r.ok ? res(r.data) : rej(new Error(r ? r.error : 'Tidak ada respons dari server.')); })
+      .withFailureHandler(function (e) { rej(new Error((e && e.message) || 'Koneksi gagal. Periksa internet Anda.')); })
+      .api(action, payload || {});
+  });
+}
+function showLoad(m) { $('#loadMsg').textContent = m || 'Memuat...'; $('#load').style.display = 'flex'; }
+function hideLoad() { $('#load').style.display = 'none'; }
+function toast(m, t) { var e = $('#toast'); e.textContent = m; e.className = t || ''; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, t === 'err' ? 6000 : 3000); }
+async function run(fn, msg) { showLoad(msg); try { return await fn(); } catch (e) { toast(e.message, 'err'); } finally { hideLoad(); } }
+function openSheet(h) { $('#sheet').innerHTML = '<button class="x" onclick="closeSheet()">×</button>' + h; $('#sheetBg').style.display = 'flex'; }
+function closeSheet() { $('#sheetBg').style.display = 'none'; }
+$('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
+function confirmBox(msg) {
+  return new Promise(function (res) {
+    openSheet('<h3>Konfirmasi</h3><p>' + esc(msg) + '</p><button class="btn" id="cOk">Ya, lanjutkan</button><button class="btn alt" id="cNo">Batal</button>');
+    $('#cOk').onclick = function () { closeSheet(); res(true); };
+    $('#cNo').onclick = function () { closeSheet(); res(false); };
+  });
+}
+function badge(st) { var k = st === 'TIDAK VALID' ? 'TIDAK' : st; return '<span class="badge b-' + esc(k) + '">' + esc(st === 'BELUM' ? 'Belum divalidasi' : st) + '</span>'; }
+function empty(t, s, btn) { return '<div class="card empty"><b>' + esc(t) + '</b>' + esc(s) + (btn || '') + '</div>'; }
+function today() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+
+async function go(name, arg, noPush) {
+  if (!noPush && S.cur && S.cur !== name) S.stack.push(S.cur);
+  S.cur = name;
+  var pg = PAGES[name], v = $('#view');
+  var tab = pg && pg.tab ? pg.tab : name;
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === tab); });
+  $('#title').textContent = pg ? pg.title : 'ChefPlan Pro';
+  $('#hl').textContent = TABS.indexOf(name) >= 0 ? '☰' : '←';
+  v.scrollTop = 0;
+  if (!pg) { v.innerHTML = empty('Halaman belum dipasang', 'Halaman ini ada di file Halaman2.html. Pasang file tersebut lalu muat ulang aplikasi.'); return; }
+  v.innerHTML = '<div class="empty">Memuat...</div>';
+  try { await pg.render(v, arg); } catch (e) { v.innerHTML = empty('Terjadi kesalahan', e.message); }
+}
+function back() { var p = S.stack.pop(); go(p || 'beranda', null, true); }
+
+/* ===== Beranda ===== */
+PAGES.beranda = { title: 'ChefPlan Pro', async render(v) {
+  var d = await call('getDashboard'), c = d.siklusAktif, h = '';
+  window.setBell && setBell(d.statusValidasi);
+  if (c && !S.cid) S.cid = c.ID_Siklus;
+  if (d.kosong) {
+    h += '<div class="card"><h3>Mulai pengaturan</h3><ol class="list"><li>Buka <b>Lainnya → Database Menu</b> dan isi daftar masakan (minimal sesuai kebutuhan jarak pengulangan).</li><li>Tambahkan masakan non-protein <b>Nasi Kuning</b> dan <b>Mi Goreng</b> untuk sarapan Minggu.</li><li>Isi bahan baku dan resep agar food cost terhitung.</li><li>Buka <b>Rotasi → Generator</b> untuk membuat rotasi.</li></ol></div>';
+  }
+  if (c) {
+    var pct = Math.min(100, Math.round(d.hariTersusun / Number(c.Durasi_Hari) * 100));
+    h += '<div class="card hero"><h3>Siklus Aktif</h3><div style="font-size:18px;font-weight:700">' + esc(c.Nama) + '</div><div style="opacity:.85">Mulai ' + fmtD(c.Tgl_Mulai) + ' · ' + esc(c.Durasi_Hari) + ' hari · Status ' + esc(c.Status) + '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span>' + d.hariTersusun + ' dari ' + esc(c.Durasi_Hari) + ' hari tersusun</span>' + badge(d.statusValidasi === 'BELUM DIVALIDASI' ? 'BELUM' : d.statusValidasi) + '</div></div>';
+  } else if (!d.kosong) {
+    h += empty('Belum ada siklus', 'Buat rotasi pertama Anda di Generator Rotasi.');
+  }
+  h += '<div class="grid"><div class="tile" onclick="go(\'generator\')"><i>⚙️</i>Generator Rotasi</div><div class="tile" onclick="go(\'resep\')"><i>📖</i>Database Resep</div><div class="tile" onclick="go(\'bahan\')"><i>🧾</i>Kebutuhan Bahan</div><div class="tile" onclick="go(\'ekspor\')"><i>📤</i>Ekspor Laporan</div></div>' +
+    '<div class="card" style="margin-top:12px;display:flex;justify-content:space-around;text-align:center"><div><b style="font-size:22px;color:var(--navy)">' + d.jumlahMenuAktif + '</b><br><small>Masakan aktif</small></div><div><b style="font-size:22px;color:var(--navy)">' + d.jumlahBahan + '</b><br><small>Bahan baku</small></div></div>';
+  v.innerHTML = h;
+} };
+
+/* ===== Generator Rotasi ===== */
+PAGES.generator = { title: 'Generator Rotasi', tab: 'rotasi', async render(v) {
+  var st = await call('getSettings'), cs = await call('listCycles'), c = null;
+  if (S.cid) { c = cs.filter(function (x) { return x.ID_Siklus === S.cid; })[0] || null; if (!c) S.cid = null; }
+  var val = function (k, d) { return c ? c[k] : d; };
+  var opt = '<option value="">— Siklus baru —</option>' + cs.map(function (x) { return '<option value="' + esc(x.ID_Siklus) + '"' + (x.ID_Siklus === S.cid ? ' selected' : '') + '>' + esc(x.Nama) + ' (' + esc(x.Status) + ')</option>'; }).join('');
+  v.innerHTML = '<div class="card"><h3>Pengaturan Rotasi</h3>' +
+    '<label>Pilih siklus</label><select id="g_pick">' + opt + '</select>' +
+    '<label>Nama siklus menu</label><input id="g_nama" maxlength="60" value="' + esc(val('Nama', 'Menu ' + BLN_F[new Date().getMonth()] + ' ' + new Date().getFullYear())) + '">' +
+    '<div class="row2"><div><label>Tanggal mulai</label><input id="g_tgl" type="date" value="' + esc(val('Tgl_Mulai', today())) + '"></div><div><label>Durasi (hari)</label><input id="g_dur" type="number" min="1" max="62" value="' + esc(val('Durasi_Hari', st.cycle_days || 30)) + '"></div></div>' +
+    '<div class="row2"><div><label>Jumlah porsi</label><input id="g_por" type="number" min="1" value="' + esc(val('Porsi', st.default_portions || 250)) + '"></div><div><label>Buffer produksi (%)</label><input id="g_buf" type="number" min="0" max="50" step="0.5" value="' + esc(val('Buffer_Persen', st.buffer_percent || 3)) + '"></div></div>' +
+    '<label>Jarak minimal pengulangan (hari)</label><input id="g_jar" type="number" min="1" max="30" value="' + esc(val('Jarak_Ulang', st.min_repeat_days || 7)) + '">' +
+    (c ? '<p style="margin:10px 0 0">Status: ' + esc(c.Status) + '</p>' : '') +
+    '<button class="btn" data-a="buat">Buat Rotasi Otomatis</button>' +
+    '<div class="row2"><button class="btn alt" data-a="validasi">Validasi Rotasi</button><button class="btn alt" data-a="ulang">Generate Ulang</button></div>' +
+    '<div class="row2"><button class="btn alt" data-a="draf">Simpan Draf</button><button class="btn alt" data-a="kunci">Kunci Menu</button></div>' +
+    '<div class="row2"><button class="btn alt" data-a="buka">Buka Kunci Menu</button><button class="btn act" data-a="setuju">Setujui Siklus</button></div></div>' +
+    '<div class="card"><h3>Aturan Generator</h3><ul class="list"><li><b>Sarapan:</b> ' + esc(st.protein_breakfast) + ' pilihan protein</li><li><b>Siang:</b> ' + esc(st.protein_lunch) + ' pilihan lauk protein</li><li><b>Malam:</b> ' + esc(st.protein_dinner) + ' pilihan lauk protein</li><li><b>Minggu (sarapan):</b> ' + esc(String(st.sunday_breakfast_fixed || '').split('|').join(' + ')) + ' + ' + esc(st.sunday_breakfast_protein) + ' protein</li><li><b>Jarak ulang:</b> ' + esc(st.min_repeat_days) + ' hari</li></ul></div>';
+  $('#g_pick').onchange = function () { S.cid = this.value || null; S.cycle = null; go('generator', null, true); };
+  v.querySelectorAll('button[data-a]').forEach(function (b) { b.onclick = function () { aksiGen(b.dataset.a); }; });
+} };
+
+function gData() {
+  return { Nama: $('#g_nama').value.trim(), Tgl_Mulai: $('#g_tgl').value, Durasi_Hari: +$('#g_dur').value, Porsi: +$('#g_por').value, Buffer_Persen: +$('#g_buf').value, Jarak_Ulang: +$('#g_jar').value };
+}
+async function aksiGen(a) {
+  var d = gData(), need = ['validasi', 'ulang', 'kunci', 'buka', 'setuju'];
+  if (need.indexOf(a) >= 0 && !S.cid) return toast('Buat atau pilih siklus terlebih dahulu.', 'err');
+  var r;
+  if (a === 'buat') {
+    if (S.cid && !(await confirmBox('Ini membuat siklus BARU, terpisah dari siklus yang sedang dipilih. Lanjutkan?'))) return;
+    r = await run(function () { return call('generateRotation', d); }, 'Menyusun rotasi...');
+    if (r) { S.cid = r.ID_Siklus; hasilGen(r); }
+  } else if (a === 'ulang') {
+    if (!(await confirmBox('Menu yang belum dikunci akan disusun ulang. Pilihan terkunci tetap dipertahankan.'))) return;
+    r = await run(function () { return call('generateRotation', Object.assign({ ID_Siklus: S.cid }, d)); }, 'Menyusun ulang...');
+    if (r) hasilGen(r);
+  } else if (a === 'validasi') {
+    r = await run(function () { return call('validateCycle', { ID_Siklus: S.cid }); }, 'Memvalidasi...');
+    if (r) showValidasi(r);
+  } else if (a === 'draf') {
+    r = await run(function () { return call('saveDraft', Object.assign({ ID_Siklus: S.cid || undefined }, d)); }, 'Menyimpan...');
+    if (r) { S.cid = r.ID_Siklus; toast('Draf tersimpan.', 'ok'); go('generator', null, true); }
+  } else {
+    var map = { kunci: 'Terkunci', buka: 'Draf', setuju: 'Disetujui' };
+    if (a === 'setuju' && !(await confirmBox('Setujui siklus ini? Setelah disetujui, menu tidak bisa diubah sebelum dibuka kuncinya.'))) return;
+    r = await run(function () { return call('setCycleStatus', { ID_Siklus: S.cid, Status: map[a] }); }, 'Memproses...');
+    if (r) { toast('Status siklus: ' + r.Status, 'ok'); go('generator', null, true); }
+  }
+}
+function hasilGen(r) {
+  var v = r.validasi, n = r.slotGagal;
+  openSheet('<h3>Hasil Penyusunan</h3><p>Status: ' + badge(v.status) + '</p>' +
+    (r.saran ? '<div class="card note warn"><b>Perlu tambah masakan</b><br>' + esc(r.saran) + '</div>' : '') +
+    (n ? '<p>' + n + ' slot belum terisi karena aturan tidak bisa dipenuhi dengan database saat ini.</p>' : '<p>Semua slot terisi.</p>') +
+    '<button class="btn" onclick="closeSheet();go(\'rotasi\')">Lihat Kalender</button><button class="btn alt" onclick="closeSheetShowVal()">Rincian Validasi</button>');
+  S.lastVal = v;
+}
+function closeSheetShowVal() { showValidasi(S.lastVal); }
+function showValidasi(v) {
+  var h = '<h3>Validasi &amp; Notifikasi</h3><p>' + badge(v.status) + '</p>';
+  h += v.aturan.map(function (a) { return '<div class="menuitem"><i>' + (a.ok ? '✅' : '❌') + '</i><div>' + esc(a.nama) + '<small>' + (a.ok ? 'OK' : a.jumlah + ' masalah') + '</small></div></div>'; }).join('');
+  if (v.items.length) h += '<h3 style="margin-top:14px">Detail masalah</h3><ul class="list">' + v.items.slice(0, 40).map(function (x) { return '<li>' + (x.Tanggal ? '<b>' + fmtD(x.Tanggal) + '</b> ' : '') + esc(x.Pesan) + '</li>'; }).join('') + (v.items.length > 40 ? '<li>…dan ' + (v.items.length - 40) + ' lainnya</li>' : '') + '</ul>';
+  openSheet(h);
+}
+
+/* ===== Hasil Rotasi (kalender) ===== */
+PAGES.rotasi = { title: 'Hasil Rotasi 30 Hari', async render(v) {
+  if (!S.cid) { var cs = await call('listCycles'); if (cs.length) S.cid = cs[0].ID_Siklus; }
+  if (!S.cid) { v.innerHTML = empty('Belum ada rotasi', 'Buat dulu di Generator Rotasi.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); return; }
+  S.data = await call('getCycle', { ID_Siklus: S.cid });
+  S.cycle = S.data.siklus;
+  drawRotasi(v);
+} };
+function names(a) { return a.length ? a.map(function (x, i) { return '<span class="it">' + (i ? '+ ' : '') + esc(x.Nama) + (x.Terkunci ? ' 🔒' : '') + '</span>'; }).join('') : '<span class="it" style="color:var(--bad)">kosong</span>'; }
+function drawRotasi(v) {
+  v = v || $('#view');
+  var c = S.cycle, hari = S.data.hari;
+  if (!hari.length) { v.innerHTML = empty('Rotasi masih kosong', 'Tekan Buat Rotasi Otomatis di Generator.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); return; }
+  var m = hari[0].Tanggal.split('-'), h = '<div class="card"><h3>' + esc(c.Nama) + '</h3><div style="color:var(--mut)">' + BLN_F[+m[1] - 1] + ' ' + m[0] + ' · ' + hari.length + ' hari · Status ' + esc(c.Status) + '</div>' +
+    '<button class="btn alt sm" id="rVal">Validasi Ulang</button></div>' +
+    '<div class="tabs"><button data-m="tabel" class="' + (S.mode === 'tabel' ? 'on' : '') + '">Tabel</button><button data-m="kartu" class="' + (S.mode === 'kartu' ? 'on' : '') + '">Kartu</button></div>';
+  if (S.mode === 'tabel') {
+    h += '<div class="wrap"><table><thead><tr><th>Tanggal</th><th>Sarapan</th><th>Siang</th><th>Malam</th><th></th></tr></thead><tbody>' + hari.map(function (d) {
+      return '<tr class="tap' + (d.Minggu ? ' sun' : '') + '" data-t="' + d.Tanggal + '"><td class="d">' + d.Tanggal.slice(8) + '<small>' + esc(d.Hari.slice(0, 3)) + '</small></td><td>' + names(d['Sarapan']) + '</td><td>' + names(d['Makan Siang']) + '</td><td>' + names(d['Makan Malam']) + '</td><td><span class="dot ' + (d.Status === 'TIDAK VALID' ? 'TIDAK' : d.Status) + '"></span></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  } else {
+    h += hari.map(function (d) {
+      return '<div class="card tap" data-t="' + d.Tanggal + '"' + (d.Minggu ? ' style="background:var(--sun)"' : '') + '><div style="display:flex;justify-content:space-between"><b style="color:var(--navy)">' + esc(d.Hari) + ', ' + fmtD(d.Tanggal) + '</b>' + badge(d.Status) + '</div>' +
+        ['Sarapan', 'Makan Siang', 'Makan Malam'].map(function (k) { return '<div style="margin-top:6px"><small style="color:var(--mut)">' + k + '</small>' + names(d[k]) + '</div>'; }).join('') + '</div>';
+    }).join('');
+  }
+  v.innerHTML = h;
+  v.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { S.mode = b.dataset.m; drawRotasi(); }; });
+  v.querySelectorAll('[data-t]').forEach(function (r) { r.onclick = function () { openDay(r.dataset.t); }; });
+  $('#rVal').onclick = async function () { var r = await run(function () { return call('validateCycle', { ID_Siklus: S.cid }); }, 'Memvalidasi...'); if (r) { showValidasi(r); S.data = await call('getCycle', { ID_Siklus: S.cid }); drawRotasi(); } };
+}
+
+async function protMenus() {
+  if (!S.menu) { var l = await call('listMenu', { aktif: true }); S.menu = l.filter(function (m) { return m.Kategori_Protein !== 'Non-Protein' && m.Jenis_Hidangan !== 'Pendamping'; }); }
+  return S.menu;
+}
+async function openDay(tgl) {
+  var d = S.data.hari.filter(function (x) { return x.Tanggal === tgl; })[0], ml = await run(protMenus);
+  if (!d || !ml) return;
+  var h = '<h3>' + esc(d.Hari) + ', ' + fmtD(tgl) + '</h3><p>' + badge(d.Status) + (S.cycle.Status === 'Disetujui' ? ' <small>Siklus disetujui — buka kunci untuk mengubah.</small>' : '') + '</p>';
+  ['Sarapan', 'Makan Siang', 'Makan Malam'].forEach(function (k, mi) {
+    var items = d[k], ps = items.filter(function (x) { return x.Slot.charAt(0) === 'P'; }), lock = ps.length && ps.every(function (x) { return x.Terkunci; }), dis = S.cycle.Status === 'Disetujui' || lock;
+    h += '<div class="meal"><h4>' + k + (lock ? ' 🔒' : '') + '</h4>';
+    items.filter(function (x) { return x.Slot.charAt(0) !== 'P'; }).forEach(function (x) { h += '<div style="color:var(--mut)">' + esc(x.Nama) + '</div>'; });
+    ps.forEach(function (x, i) {
+      var has = ml.some(function (m) { return m.ID_Masakan === x.ID_Masakan; });
+      h += '<select data-meal="' + mi + '" ' + (dis ? 'disabled' : '') + ' style="margin-top:6px">' + (has ? '' : '<option value="' + esc(x.ID_Masakan) + '" selected>' + esc(x.Nama) + '</option>') +
+        ml.map(function (m) { return '<option value="' + esc(m.ID_Masakan) + '"' + (m.ID_Masakan === x.ID_Masakan ? ' selected' : '') + '>' + esc(m.Nama) + ' (' + esc(m.Kategori_Protein) + ')</option>'; }).join('') + '</select>';
+    });
+    if (ps.length && S.cycle.Status !== 'Disetujui') h += '<button class="btn sm" data-save="' + mi + '" ' + (lock ? 'disabled' : '') + '>Simpan</button><button class="btn alt sm" data-lock="' + mi + '">' + (lock ? 'Buka Kunci' : 'Kunci') + '</button>';
+    h += '</div>';
+  });
+  openSheet(h);
+  var meals = ['Sarapan', 'Makan Siang', 'Makan Malam'];
+  document.querySelectorAll('#sheet [data-save]').forEach(function (b) {
+    b.onclick = async function () {
+      var mi = +b.dataset.save, ids = Array.prototype.map.call(document.querySelectorAll('#sheet select[data-meal="' + mi + '"]'), function (s) { return s.value; });
+      var r = await run(function () { return call('editSlot', { ID_Siklus: S.cid, Tanggal: tgl, Waktu_Makan: meals[mi], ids: ids }); }, 'Menyimpan...');
+      if (r) { S.data = r.cycle; S.cycle = r.cycle.siklus; closeSheet(); drawRotasi(); toast('Tersimpan. Hasil validasi: ' + r.validasi.status, r.validasi.status === 'TIDAK VALID' ? 'err' : 'ok'); }
+    };
+  });
+  document.querySelectorAll('#sheet [data-lock]').forEach(function (b) {
+    b.onclick = async function () {
+      var mi = +b.dataset.lock, lockNow = b.textContent === 'Kunci';
+      var r = await run(function () { return call('toggleLockSlot', { ID_Siklus: S.cid, Tanggal: tgl, Waktu_Makan: meals[mi], Terkunci: lockNow }); });
+      if (r) { S.data = r; S.cycle = r.siklus; closeSheet(); drawRotasi(); toast(lockNow ? 'Terkunci.' : 'Kunci dibuka.', 'ok'); }
+    };
+  });
+}
+
+/* ===== Lainnya ===== */
+PAGES.lainnya = { title: 'Lainnya', async render(v) {
+  var L = [['menu', '🍽️', 'Database Menu', 'Kelola daftar masakan'], ['dbbahan', '🥩', 'Database Bahan', 'Bahan baku, harga, riwayat harga'], ['validasi', '✅', 'Validasi & Notifikasi', 'Cek semua aturan rotasi'], ['ekspor', '📤', 'Ekspor Data', 'Excel dan PDF'], ['pengaturan', '⚙️', 'Pengaturan', 'Aturan, periode, versi']];
+  v.innerHTML = '<div class="card">' + L.map(function (x) { return '<div class="menuitem" onclick="go(\'' + x[0] + '\')"><i>' + x[1] + '</i><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div></div>'; }).join('') + '</div>';
+} };
+
+/* ===== Mulai ===== */
+$('#bell').onclick = function () { go('validasi'); };
+$('#hl').onclick = function () { TABS.indexOf(S.cur) >= 0 ? go('lainnya') : back(); };
+document.querySelectorAll('#nav button').forEach(function (b) { b.onclick = function () { S.stack = []; go(b.dataset.p, null, true); }; });
+function mulai(p) { $('#splash').style.display = 'none'; $('#app').style.display = 'flex'; go(p || 'beranda', null, true); }
+$('#btnMulai').onclick = function () { mulai('beranda'); };
+$('#btnSet').onclick = function () { mulai('pengaturan'); };
+</script>
+
+<script>
+/* ===== Halaman2.html — melengkapi index.html (jangan dihapus) ===== */
+var KATS = ['Ayam', 'Daging Sapi', 'Ikan', 'Seafood', 'Telur', 'Bebek', 'Hati Ampela', 'Nabati', 'Non-Protein'];
+var UNITS = ['g', 'kg', 'ml', 'l', 'pcs', 'butir', 'pack'];
+function fld(id, l, v, t, x) { return '<label>' + l + '</label><input id="' + id + '" type="' + (t || 'text') + '" value="' + esc(v) + '" ' + (x || '') + '>'; }
+function sel(id, l, o, v) {
+  return (l ? '<label>' + l + '</label>' : '') + '<select id="' + id + '">' + o.map(function (x) {
+    var a = Array.isArray(x) ? x : [x, x];
+    return '<option value="' + esc(a[0]) + '"' + (String(a[0]) === String(v) ? ' selected' : '') + '>' + esc(a[1]) + '</option>';
+  }).join('') + '</select>';
+}
+function gv(id) { return $('#' + id).value; }
+function uniq(a, k) { var o = {}; a.forEach(function (x) { if (x[k]) o[x[k]] = 1; }); return Object.keys(o).sort(); }
+function needCycle(v) { v.innerHTML = empty('Belum ada siklus', 'Buat rotasi dulu di Generator Rotasi.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); }
+async function ensureCycle() { if (!S.cid) { var c = await call('listCycles'); if (c.length) S.cid = c[0].ID_Siklus; } return S.cid; }
+
+/* ===== Database Menu ===== */
+PAGES.menu = { title: 'Database Menu', tab: 'lainnya', async render(v) {
+  var all = await call('listMenu', {});
+  v.innerHTML = '<input id="mq" placeholder="🔍 Cari masakan...">' +
+    '<div class="row2" style="margin-top:8px">' + sel('mk', '', [['', 'Semua kategori']].concat(KATS), '') + sel('mm', '', [['', 'Semua metode']].concat(uniq(all, 'Metode_Masak')), '') + '</div>' +
+    '<div style="margin-top:8px">' + sel('mj', '', [['', 'Semua jenis hidangan']].concat(uniq(all, 'Jenis_Hidangan')), '') + '</div>' +
+    '<button class="btn" id="mAdd">+ Tambah Masakan</button><div class="card" id="mList" style="margin-top:12px;padding:6px 10px"></div>';
+  function draw() {
+    var q = gv('mq').toLowerCase(), k = gv('mk'), m = gv('mm'), j = gv('mj');
+    var f = all.filter(function (x) { return (!q || x.Nama.toLowerCase().indexOf(q) >= 0) && (!k || x.Kategori_Protein === k) && (!m || x.Metode_Masak === m) && (!j || x.Jenis_Hidangan === j); });
+    $('#mList').innerHTML = f.length ? f.map(function (x) {
+      return '<div class="menuitem" data-id="' + esc(x.ID_Masakan) + '"><i>🍽️</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc([x.Kategori_Protein, x.Jenis_Hidangan, x.Metode_Masak].filter(Boolean).join(' · ')) + '</small></div>' + (x.Aktif ? '' : '<span class="badge">Nonaktif</span>') + '</div>';
+    }).join('') : '<div class="empty">' + (all.length ? 'Tidak ada hasil.' : 'Belum ada masakan. Tekan + Tambah Masakan.') + '</div>';
+    $('#mList').querySelectorAll('[data-id]').forEach(function (e) { e.onclick = function () { formMenu(all.filter(function (x) { return x.ID_Masakan === e.dataset.id; })[0]); }; });
+  }
+  ['mq', 'mk', 'mm', 'mj'].forEach(function (i) { $('#' + i).oninput = draw; });
+  $('#mAdd').onclick = function () { formMenu(null); };
+  draw();
+} };
+var JENIS_LIST = ['Lauk', 'Sayur', 'Pendamping', 'Sup/Kuah', 'Rebusan', 'Karbohidrat', 'Pelengkap', 'Snack', 'Sambal', 'Dessert'];
+var METODE_LIST = ['', 'Berkuah/Santan', 'Goreng', 'Bakar/Panggang', 'Tumis/Saus', 'Kukus/Rebus'];
+var SAJIAN_LIST = ['Semua', 'Sarapan', 'Siang, Malam', 'Siang', 'Malam'];
+function tokGet(c, k) { var m = new RegExp('(?:^|[;|]\\s*)' + k + ':\\s*([^;|]+)', 'i').exec(c || ''); return m ? m[1].trim() : ''; }
+function tokSet(c, k, v) { var r = String(c || '').replace(new RegExp('(^|[;|]\\s*)' + k + ':\\s*[^;|]+', 'i'), '').replace(/^[;|\s]+|[;|\s]+$/g, ''); return v ? (r ? r + '; ' : '') + k + ': ' + v : r; }
+function opsi(list, cur) { return list.indexOf(cur) >= 0 || !cur ? list : list.concat([cur]); }
+async function tambahMenuBaru() { await go('menu'); formMenu(null); }
+function formMenu(m) {
+  m = m || { Aktif: true };
+  var cat = m.Catatan || '', gaya = tokGet(cat, 'Gaya') || (/Chinese/i.test(cat + ' ' + (m.Nama || '')) ? 'Chinese' : 'Nusantara');
+  var rest = tokSet(tokSet(tokSet(cat, 'Gaya', ''), 'Sup', ''), 'PIC', '');
+  openSheet('<h3>' + (m.ID_Masakan ? 'Edit Menu' : 'Tambah Menu Baru') + '</h3>' + fld('f_nama', 'Nama menu', m.Nama || '') + sel('f_kat', 'Kategori protein (Non-Protein untuk sayur, pendamping, snack, sup)', KATS, m.Kategori_Protein || 'Ayam') +
+    sel('f_jenis', 'Jenis hidangan', opsi(JENIS_LIST, m.Jenis_Hidangan), m.Jenis_Hidangan || 'Lauk') + sel('f_met', 'Metode masak', opsi(METODE_LIST, m.Metode_Masak), m.Metode_Masak || '') +
+    sel('f_saj', 'Disajikan pada', opsi(SAJIAN_LIST, m.Jenis_Sajian), m.Jenis_Sajian || 'Semua') + sel('f_gaya', 'Gaya masakan', ['Nusantara', 'Chinese'], gaya) +
+    sel('f_sup', 'Isi sup (hanya untuk jenis Sup/Kuah)', ['', 'ayam', 'daging', 'ikan', 'udang', 'telur', 'sayur'], tokGet(cat, 'Sup')) +
+    fld('f_pic', 'Penanggung jawab masak (PIC), mis. Chef Berto', tokGet(cat, 'PIC')) + fld('f_cat', 'Catatan lain', rest) +
+    '<button class="btn" id="fSave">Simpan</button>' + (m.ID_Masakan ? '<button class="btn alt" id="fTog">' + (m.Aktif ? 'Nonaktifkan' : 'Aktifkan kembali') + '</button><button class="btn bad" id="fDel">Hapus Menu Permanen</button><small>Menu yang masih dipakai di kalender tidak bisa dihapus. Pakai Nonaktifkan bila ragu.</small>' : ''));
+  if (m.ID_Masakan) $('#fDel').onclick = async function () {
+    if (!(await confirmBox('Hapus PERMANEN "' + m.Nama + '" beserta resepnya? Tindakan ini tidak bisa dibatalkan.'))) return;
+    var r = await run(function () { return call('hapusMenu', { ID_Masakan: m.ID_Masakan }); }, 'Menghapus...');
+    if (r) { S.menu = null; S.kd = null; toast('"' + r.Nama + '" dihapus.', 'ok'); go('menu', null, true); }
+  };
+  $('#fSave').onclick = async function () {
+    var c = tokSet(tokSet(tokSet(gv('f_cat'), 'Gaya', gv('f_gaya')), 'Sup', gv('f_jenis') === 'Sup/Kuah' ? gv('f_sup') : ''), 'PIC', gv('f_pic').trim());
+    var r = await run(function () { return call('saveMenu', { ID_Masakan: m.ID_Masakan, Nama: gv('f_nama'), Kategori_Protein: gv('f_kat'), Jenis_Hidangan: gv('f_jenis'), Metode_Masak: gv('f_met'), Jenis_Sajian: gv('f_saj'), Catatan: c, Aktif: m.Aktif }); }, 'Menyimpan...');
+    if (r) { S.menu = null; S.kd = null; closeSheet(); toast('Menu tersimpan. Jika menu baru, isi juga gramasinya di tab Resep.', 'ok'); go('menu', null, true); }
+  };
+  if (m.ID_Masakan) $('#fTog').onclick = async function () {
+    if (m.Aktif && !(await confirmBox('Nonaktifkan menu ini? Riwayat siklus lama tetap aman.'))) return;
+    var r = await run(function () { return call('toggleMenu', { ID_Masakan: m.ID_Masakan, aktif: !m.Aktif }); });
+    if (r) { S.menu = null; S.kd = null; closeSheet(); go('menu', null, true); }
+  };
+}
+
+/* ===== Resep Menu: nama menu + jumlah bahan per item ===== */
+PAGES.resep = { title: 'Resep Menu', async render(v) {
+  var all = (await call('listResepMenu', {})).filter(function (x) { return x.Aktif; }), f = 'semua';
+  v.innerHTML = '<input id="rq" placeholder="🔍 Cari menu..."><div class="tabs" style="margin-top:8px"><button data-f="semua" class="on">Semua</button><button data-f="ada">Ada resep</button><button data-f="kosong">Belum ada</button></div><div class="card" id="rList" style="padding:6px 10px"></div>';
+  function draw() {
+    var q = gv('rq').toLowerCase();
+    var l = all.filter(function (x) { return (!q || x.Nama.toLowerCase().indexOf(q) >= 0) && (f === 'semua' || (f === 'ada') === (x.nBahan > 0)); });
+    $('#rList').innerHTML = l.length ? l.slice(0, 200).map(function (x) {
+      return '<div class="menuitem" data-id="' + esc(x.ID_Masakan) + '"><i>🍲</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc(x.Jenis || x.Kategori) + ' · ' + (x.nBahan ? x.nBahan + ' bahan' : 'belum ada resep') + '</small></div>' + (x.nBahan ? '' : '<span class="badge b-PERINGATAN">Isi</span>') + '</div>';
+    }).join('') + (l.length > 200 ? '<div class="empty">Menampilkan 200 pertama. Gunakan pencarian.</div>' : '') : '<div class="empty">Tidak ada menu.</div>';
+    $('#rList').querySelectorAll('[data-id]').forEach(function (e) { e.onclick = function () { run(function () { return openResepMenu(e.dataset.id); }); }; });
+  }
+  $('#rq').oninput = draw;
+  v.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { f = b.dataset.f; v.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }; });
+  draw();
+} };
+function fmtJml(q, u) {
+  if (u === 'g') return q >= 1000 ? (Math.round(q / 10) / 100).toLocaleString('id-ID') + ' kg' : (Math.round(q * 10) / 10).toLocaleString('id-ID') + ' g';
+  if (u === 'ml') return q >= 1000 ? (Math.round(q / 10) / 100).toLocaleString('id-ID') + ' l' : (Math.round(q * 10) / 10).toLocaleString('id-ID') + ' ml';
+  return (u === 'butir' || u === 'pcs' ? Math.ceil(q - 1e-9) : Math.round(q * 100) / 100).toLocaleString('id-ID') + ' ' + u;
+}
+async function openResepMenu(id, porsi) {
+  var r = await call('getResepMenu', { ID_Masakan: id });
+  porsi = porsi || r.porsiDefault;
+  openSheet('<h3>' + esc(r.Nama) + '</h3>' + fld('rp', 'Jumlah porsi (untuk menghitung total bahan)', porsi, 'number', 'min="1"') + '<div id="rBody"></div><button class="btn" id="rAdd">+ Tambah bahan</button>');
+  function draw() {
+    var p = Math.max(1, +gv('rp') || 1);
+    $('#rBody').innerHTML = r.bahan.length ? '<div class="wrap" style="margin-top:10px"><table style="min-width:0"><thead><tr><th>Bahan</th><th>Per porsi</th><th>Total ' + p + ' porsi</th></tr></thead><tbody>' + r.bahan.map(function (b) {
+      return '<tr class="tap" data-d="' + esc(b.ID_Detail) + '"><td>' + esc(b.Nama) + '</td><td>' + (Math.round(b.Qty_Per_Porsi * 100) / 100) + ' ' + esc(b.Satuan) + '</td><td><b>' + fmtJml(b.Qty_Per_Porsi * p, b.Satuan) + '</b></td></tr>';
+    }).join('') + '</tbody></table></div><small>Ketuk baris untuk mengubah jumlah.</small>' : '<div class="empty">Belum ada bahan. Tekan + Tambah bahan.</div>';
+    $('#rBody').querySelectorAll('[data-d]').forEach(function (t) { t.onclick = function () { formBaris(r, r.bahan.filter(function (b) { return b.ID_Detail === t.dataset.d; })[0], Math.max(1, +gv('rp') || 1)); }; });
+  }
+  $('#rp').oninput = draw; draw();
+  $('#rAdd').onclick = function () { formBaris(r, null, Math.max(1, +gv('rp') || 1)); };
+}
+async function formBaris(r, b, porsi) {
+  var bh = await run(function () { return call('listBahan', { aktif: true }); });
+  if (!bh) return;
+  var unitDari = function (bhn) { return bhn.Satuan_Dasar === 'l' ? 'ml' : bhn.Satuan_Dasar === 'kg' ? 'g' : bhn.Satuan_Dasar; };
+  openSheet('<h3>' + (b ? 'Ubah jumlah bahan' : 'Tambah bahan') + ' — ' + esc(r.Nama) + '</h3>' +
+    sel('rb', 'Bahan', bh.map(function (x) { return [x.ID_Bahan, x.Nama]; }), b ? b.ID_Bahan : '') +
+    '<div class="row2"><div>' + fld('rqty', 'Jumlah per porsi', b ? b.Qty_Per_Porsi : '', 'number', 'step="any" min="0"') + '</div><div>' + sel('ru', 'Satuan', ['g', 'kg', 'ml', 'l', 'butir'], b ? b.Satuan : 'g') + '</div></div>' +
+    '<button class="btn" id="rbSave">Simpan</button>' + (b ? '<button class="btn bad" id="rbDel">Hapus bahan ini</button>' : '') + '<button class="btn alt" id="rbBack">Kembali</button>');
+  if (!b) $('#rb').onchange = function () { var x = bh.filter(function (y) { return y.ID_Bahan === gv('rb'); })[0]; if (x) $('#ru').value = unitDari(x); };
+  if (!b && bh.length) $('#ru').value = unitDari(bh[0]);
+  $('#rbBack').onclick = function () { run(function () { return openResepMenu(r.ID_Masakan, porsi); }); };
+  $('#rbSave').onclick = async function () {
+    var x = await run(function () { return call('saveResepDetail', { ID_Masakan: r.ID_Masakan, ID_Detail: b ? b.ID_Detail : undefined, ID_Bahan: gv('rb'), Qty_Per_Porsi: gv('rqty'), Satuan: gv('ru'), Edible_Yield_Persen: 100 }); }, 'Menyimpan...');
+    if (x) { toast('Resep tersimpan.', 'ok'); run(function () { return openResepMenu(r.ID_Masakan, porsi); }); }
+  };
+  if (b) $('#rbDel').onclick = async function () {
+    if (!(await confirmBox('Hapus bahan ini dari resep?'))) return;
+    var x = await run(function () { return call('deleteResepDetail', { ID_Detail: b.ID_Detail }); });
+    if (x) run(function () { return openResepMenu(r.ID_Masakan, porsi); });
+  };
+}
+
+/* ===== Database Bahan (tanpa harga) ===== */
+var KAT_BAHAN = ['Daging & Unggas', 'Ikan & Seafood', 'Telur', 'Tahu & Tempe', 'Sayuran', 'Bahan Pokok', 'Bumbu & Rempah', 'Lainnya'];
+PAGES.dbbahan = { title: 'Database Bahan', tab: 'lainnya', async render(v) {
+  var all = await call('listBahan', {});
+  v.innerHTML = '<input id="bq" placeholder="🔍 Cari bahan..."><button class="btn" id="bAdd">+ Tambah Bahan</button><div class="card" id="bList" style="margin-top:12px;padding:6px 10px"></div>';
+  function draw() {
+    var q = gv('bq').toLowerCase(), f = all.filter(function (x) { return x.Nama.toLowerCase().indexOf(q) >= 0; });
+    $('#bList').innerHTML = f.length ? f.map(function (x) {
+      return '<div class="menuitem" data-id="' + esc(x.ID_Bahan) + '"><i>🥩</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc(x.Kategori || 'Lainnya') + ' · satuan ' + esc(x.Satuan_Dasar) + (x.Supplier ? ' · ' + esc(x.Supplier) : '') + '</small></div>' + (x.Aktif ? '' : '<span class="badge">Nonaktif</span>') + '</div>';
+    }).join('') : '<div class="empty">Belum ada bahan.</div>';
+    $('#bList').querySelectorAll('[data-id]').forEach(function (e) { e.onclick = function () { formBahan(all.filter(function (x) { return x.ID_Bahan === e.dataset.id; })[0]); }; });
+  }
+  $('#bq').oninput = draw; $('#bAdd').onclick = function () { formBahan(null); }; draw();
+} };
+function formBahan(b) {
+  b = b || { Aktif: true, Satuan_Dasar: 'kg', Kategori: 'Lainnya' };
+  openSheet('<h3>' + (b.ID_Bahan ? 'Edit Bahan' : 'Tambah Bahan') + '</h3>' + fld('b_nama', 'Nama bahan', b.Nama || '') + sel('b_kat', 'Kategori (untuk daftar supplier)', opsi(KAT_BAHAN, b.Kategori), b.Kategori || 'Lainnya') +
+    sel('b_sat', 'Satuan dasar (kg, l, atau butir)', opsi(UNITS, b.Satuan_Dasar), b.Satuan_Dasar) + fld('b_sup', 'Supplier', b.Supplier || '') +
+    sel('b_akt', 'Status', [['true', 'Aktif'], ['false', 'Nonaktif']], String(b.Aktif)) + '<button class="btn" id="bSave">Simpan</button>');
+  $('#bSave').onclick = async function () {
+    var r = await run(function () { return call('saveBahan', { ID_Bahan: b.ID_Bahan, Nama: gv('b_nama'), Kategori: gv('b_kat'), Satuan_Dasar: gv('b_sat'), Harga_Satuan: b.Harga_Satuan || 0, Supplier: gv('b_sup'), Aktif: gv('b_akt') === 'true' }); }, 'Menyimpan...');
+    if (r) { closeSheet(); toast('Bahan tersimpan.', 'ok'); go('dbbahan', null, true); }
+  };
+}
+
+/* ===== Validasi & Notifikasi ===== */
+PAGES.validasi = { title: 'Validasi & Notifikasi', tab: 'lainnya', async render(v) {
+  if (!(await ensureCycle())) return needCycle(v);
+  var r = await call('validateCycle', { ID_Siklus: S.cid }), ok = r.status === 'VALID';
+  var h = '<div class="card note ' + (ok ? 'ok' : r.status === 'PERINGATAN' ? 'warn' : 'bad') + '"><b style="font-size:17px">' + (ok ? '✅ Rotasi Valid' : r.status === 'PERINGATAN' ? '⚠️ Ada Peringatan' : '❌ Rotasi Tidak Valid') + '</b><br>' + (ok ? 'Tidak ada konflik aturan yang ditemukan.' : r.items.length + ' temuan.') + '</div>';
+  h += '<div class="card"><h3>Detail Validasi</h3>' + r.aturan.map(function (a) { return '<div class="menuitem"><i>' + (a.ok ? '✅' : '❌') + '</i><div>' + esc(a.nama) + '<small>' + (a.ok ? 'OK' : a.jumlah + ' masalah') + '</small></div></div>'; }).join('') + '</div>';
+  if (r.items.length) h += '<div class="card"><h3>Daftar Temuan</h3><ul class="list">' + r.items.slice(0, 60).map(function (x) { return '<li>' + (x.Tanggal ? '<b>' + fmtD(x.Tanggal) + '</b> ' : '') + esc(x.Pesan) + '</li>'; }).join('') + '</ul></div>';
+  v.innerHTML = h + '<button class="btn alt" onclick="go(\'rotasi\')">Lihat Kalender</button>';
+} };
+
+/* ===== Kebutuhan Bahan per menu per hari (tab Bahan) — tanpa harga ===== */
+function tglPlus(t, n) { var a = String(t).split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2] + n)).toISOString().slice(0, 10); }
+function opsiMinggu(c) {
+  var n = Math.ceil(Number(c.Durasi_Hari) / 7), o = [];
+  for (var k = 1; k <= n; k++) o.push([k, 'Minggu ' + k + ' (' + fmtD(tglPlus(c.Tgl_Mulai, (k - 1) * 7)) + ' – ' + fmtD(tglPlus(c.Tgl_Mulai, Math.min(k * 7, Number(c.Durasi_Hari)) - 1)) + ')']);
+  return o;
+}
+function akhirSiklus(c) { return tglPlus(c.Tgl_Mulai, Number(c.Durasi_Hari) - 1); }
+function akhir3Hari(c, mulai) { var e = tglPlus(mulai, 2), a = akhirSiklus(c); return e > a ? a : e; }
+function awal3Hari(c) { var t = today(); return t >= String(c.Tgl_Mulai) && t <= akhirSiklus(c) ? t : String(c.Tgl_Mulai); }
+function opsi3Hari(c) {
+  var o = [];
+  for (var k = 0; k < Number(c.Durasi_Hari); k++) { var a = tglPlus(c.Tgl_Mulai, k); o.push([a, '3 hari: ' + fmtD(a) + ' – ' + fmtD(akhir3Hari(c, a))]); }
+  return o;
+}
+function teksRekap(d) {
+  var t = 'KEBUTUHAN BAHAN — ' + d.siklus.Nama + '\nPeriode ' + fmtD(d.dari) + ' – ' + fmtD(d.sampai) + '\n(' + d.porsi + ' porsi, sudah termasuk buffer ' + d.bufferPersen + '%)\n';
+  d.rekap.forEach(function (g) { t += '\n*' + g.kategori.toUpperCase() + '*\n'; g.bahan.forEach(function (b) { t += '- ' + b.Nama + ': ' + b.Jumlah.toLocaleString('id-ID') + ' ' + b.Satuan + '\n'; }); });
+  return t + '\nRincian per hari dan per menu ada di file PDF/Excel.';
+}
+PAGES.bahan = { title: 'Kebutuhan Bahan', async render(v) {
+  var cs = await call('listCycles');
+  if (!cs.length) return needCycle(v);
+  var sid = S.bsid && cs.some(function (c) { return c.ID_Siklus === S.bsid; }) ? S.bsid : (S.cid && cs.some(function (c) { return c.ID_Siklus === S.cid; }) ? S.cid : cs[0].ID_Siklus);
+  var cur = cs.filter(function (c) { return c.ID_Siklus === sid; })[0], mg = Math.min(S.bmg || 1, Math.ceil(Number(cur.Durasi_Hari) / 7)), mode = S.bmode || '7';
+  v.innerHTML = '<div class="card">' + sel('bl_s', 'Siklus menu', cs.map(function (c) { return [c.ID_Siklus, c.Nama]; }), sid) + sel('bl_mode', 'Lama periode', [['7', '7 hari (per minggu)'], ['3', '3 hari (belanja sayur)']], mode) + sel('bl_m', 'Periode', mode === '3' ? opsi3Hari(cur) : opsiMinggu(cur), mode === '3' ? (S.b3 || awal3Hari(cur)) : mg) + '<button class="btn" id="blGo">Tampilkan Kebutuhan Bahan</button></div><div id="blRes"></div>';
+  $('#bl_s').onchange = function () { S.bsid = this.value; S.bmg = 1; S.b3 = null; go('bahan', null, true); };
+  $('#bl_mode').onchange = function () { S.bmode = this.value; go('bahan', null, true); };
+  $('#blGo').onclick = async function () {
+    S.bsid = gv('bl_s');
+    if (gv('bl_mode') === '3') { S.b3 = gv('bl_m'); S.bper = { dari: S.b3, sampai: akhir3Hari(cur, S.b3) }; } else { S.bmg = +gv('bl_m'); S.bper = { minggu: S.bmg }; }
+    var d = await run(function () { return call('rencanaBahan', Object.assign({ ID_Siklus: S.bsid }, S.bper)); }, 'Menghitung kebutuhan bahan...');
+    if (!d) return;
+    S.bl = d;
+    var h = '';
+    if (d.tanpaGramasi.length) h += '<div class="card note warn" style="font-size:13px"><b>Gramasi belum lengkap</b><br>' + d.tanpaGramasi.length + ' menu belum punya resep: ' + d.tanpaGramasi.slice(0, 6).map(esc).join(', ') + '. Isi di tab Resep.</div>';
+    h += '<div class="card"><b>' + esc(d.siklus.Nama) + '</b><br><small>' + fmtD(d.dari) + ' – ' + fmtD(d.sampai) + ' · ' + d.porsi + ' porsi per sesi · termasuk buffer ' + d.bufferPersen + '% · nasi putih ikut dihitung di lunch dan dinner</small>' +
+      '<div class="row2"><button class="btn sm" id="blPdf">PDF</button><button class="btn alt sm" id="blXls">Excel</button></div><div class="row2"><button class="btn alt sm" id="blCp">Salin Teks</button><button class="btn alt sm" id="blWa">WhatsApp</button></div><div id="blFile"></div></div>';
+    h += '<div class="card"><h3>Rekap untuk Supplier</h3>' + d.rekap.map(function (g) {
+      return '<div style="margin-top:8px"><b style="color:var(--blue)">' + esc(g.kategori) + '</b>' + g.bahan.map(function (b) {
+        return '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0"><span>' + esc(b.Nama) + '</span><b>' + b.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Satuan) + '</b></div>';
+      }).join('') + '</div>';
+    }).join('') + '</div><h3 style="margin:14px 2px 6px;color:var(--navy)">Rincian per Hari dan per Menu</h3>';
+    h += d.hari.map(function (hr, i) {
+      return '<details class="card" ' + (i === 0 ? 'open' : '') + '><summary style="font-weight:700;color:var(--navy)">' + esc(hr.Hari) + ', ' + fmtD(hr.Tanggal) + '</summary>' + hr.sesi.map(function (se) {
+        return '<div class="meal"><h4>' + esc(se.nama) + '</h4>' + se.menu.map(function (m) {
+          return '<div style="margin:8px 0"><b>' + esc(m.Nama) + '</b>' + (m.PIC ? ' <small style="color:var(--mut)">(' + esc(m.PIC) + ')</small>' : '') + (m.adaResep ? '' : ' <small style="color:var(--bad)">gramasi belum ada</small>') +
+            m.bahan.map(function (b) { return '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--slate)"><span>' + esc(b.Nama) + ' <small style="color:var(--mut)">' + esc(b.PerPorsi) + '</small></span><span>' + b.Total.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Total.Satuan) + '</span></div>'; }).join('') + '</div>';
+        }).join('') + '</div>';
+      }).join('') + '</details>';
+    }).join('');
+    $('#blRes').innerHTML = h;
+    var ekspor = async function (f) {
+      var r = await run(function () { return call('exportRencanaBahan', Object.assign({ ID_Siklus: S.bsid, format: f }, S.bper)); }, 'Membuat file...');
+      if (r) $('#blFile').innerHTML = '<div class="note ok" style="margin-top:8px;margin-bottom:0"><b>File siap ✅</b><br><small>' + esc(r.nama) + ' (folder Drive “ChefPlan Pro Export”)</small><a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.url) + '">Buka File</a></div>';
+    };
+    $('#blPdf').onclick = function () { ekspor('pdf'); };
+    $('#blXls').onclick = function () { ekspor('xlsx'); };
+    $('#blCp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(teksRekap(S.bl)) : Promise.reject()).then(function () { toast('Teks kebutuhan bahan disalin.', 'ok'); }, function () { toast('Gagal menyalin. Gunakan tombol WhatsApp.', 'err'); }); };
+    $('#blWa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(teksRekap(S.bl)), '_blank'); };
+  };
+} };
+
+/* ===== Ekspor ===== */
+PAGES.ekspor = { title: 'Ekspor Data', tab: 'lainnya', async render(v) {
+  var cs = await call('listCycles');
+  if (!cs.length) return needCycle(v);
+  var cur = cs.filter(function (c) { return c.ID_Siklus === S.cid; })[0] || cs[0];
+  v.innerHTML = '<div class="card">' + sel('e_s', 'Siklus menu', cs.map(function (c) { return [c.ID_Siklus, c.Nama]; }), cur.ID_Siklus) +
+    sel('e_l', 'Laporan', [['menu', 'Menu rotasi (lengkap dengan PIC & snack box)'], ['bahan', 'Kebutuhan bahan per menu per hari (untuk supplier)']], 'menu') +
+    '<div class="row2"><div>' + sel('e_f', 'Format', [['pdf', 'PDF (siap cetak)'], ['xlsx', 'Excel (.xlsx)']], 'pdf') + '</div><div id="e_mgBox">' + sel('e_mg', 'Periode bahan', opsiMinggu(cur), 1) + '</div></div>' +
+    '<div class="row2"><div>' + fld('e_d', 'Menu: dari tanggal', '', 'date') + '</div><div>' + fld('e_t', 'Menu: sampai tanggal', '', 'date') + '</div></div><small>Kosongkan tanggal untuk seluruh siklus. Laporan menu berformat A4 landscape.</small>' +
+    '<button class="btn" id="eGo">Ekspor Sekarang</button></div><div id="eRes"></div>';
+  $('#e_s').onchange = function () { S.cid = this.value; go('ekspor', null, true); };
+  $('#eGo').onclick = async function () {
+    var lap = gv('e_l'), r = await run(function () {
+      return lap === 'bahan' ? call('exportRencanaBahan', { ID_Siklus: gv('e_s'), minggu: +gv('e_mg'), format: gv('e_f') })
+        : call('exportFile', { ID_Siklus: gv('e_s'), laporan: 'menu', format: gv('e_f'), orientasi: 'landscape', dari: gv('e_d') || undefined, sampai: gv('e_t') || undefined });
+    }, 'Membuat file...');
+    if (r) $('#eRes').innerHTML = '<div class="card note ok"><b>File siap ✅</b><br>' + esc(r.nama) + '<br><small>Tersimpan di Google Drive, folder “ChefPlan Pro Export”.</small>' +
+      '<a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.url) + '">Buka File</a><a class="btn alt" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.downloadUrl) + '">Unduh</a></div>';
+  };
+} };
+
+/* ===== Pengaturan ===== */
+var SET_FIELDS = [['app_name', 'Nama aplikasi'], ['company_name', 'Nama perusahaan / kantin (kop laporan)'], ['cycle_days', 'Durasi rotasi (hari)', 'number'], ['min_repeat_days', 'Jarak pengulangan lauk (hari)', 'number'], ['buffer_percent', 'Buffer produksi (%)', 'number'], ['default_portions', 'Jumlah porsi per sesi (default)', 'number']];
+PAGES.pengaturan = { title: 'Pengaturan', tab: 'lainnya', async render(v) {
+  var s = await call('getSettings');
+  v.innerHTML = '<div class="card"><h3>Pengaturan</h3>' + SET_FIELDS.map(function (f) { return fld('s_' + f[0], f[1], s[f[0]] || '', f[2] || 'text', f[2] ? 'min="0" step="any"' : ''); }).join('') + '<button class="btn" id="sSave">Simpan Pengaturan</button><small>Aturan menu (sarapan, lauk, daging, snack, PIC) diatur di bagian ATURAN pada Generator.gs.</small></div>' +
+    '<div class="card" style="text-align:center"><img src="' + (window.LOGO || '') + '" alt="ChefPlan Pro" style="width:min(70vw,260px);height:auto"><p style="margin:6px 0 0">Versi 2.0 · by <b>Chef Berto Leumara</b></p></div>' +
+    '<div class="card"><h3>Backup &amp; Panduan</h3><ul class="list"><li>Seluruh data ada di Google Sheets <b>CHEFPLAN_PRO_DATABASE</b> pada Google Drive Anda.</li><li>Backup: buka file itu di Drive → Buat salinan (tiap akhir siklus).</li><li>Hasil ekspor tersimpan di folder <b>ChefPlan Pro Export</b>.</li><li>Jangan mengubah baris judul atau kolom ID di spreadsheet.</li><li>Setelah mengubah kode, buat versi deployment baru.</li></ul></div>';
+  $('#sSave').onclick = async function () {
+    var p = {}; SET_FIELDS.forEach(function (f) { p[f[0]] = gv('s_' + f[0]); });
+    var r = await run(function () { return call('saveSettings', p); }, 'Menyimpan...');
+    if (r) toast('Pengaturan tersimpan. Berlaku untuk rotasi berikutnya.', 'ok');
+  };
+} };
+
+/* ===== Menu "Lainnya" ===== */
+PAGES.lainnya = { title: 'Lainnya', async render(v) {
+  var L = [['tambah', '➕', 'Tambah Menu Baru', 'Daftarkan menu yang belum ada di database'], ['menu', '🍽️', 'Database Menu', 'Cari, edit, atau nonaktifkan menu'], ['dbbahan', '🥩', 'Database Bahan', 'Daftar bahan baku dan supplier'], ['validasi', '✅', 'Validasi & Notifikasi', 'Cek semua aturan rotasi'], ['ekspor', '📤', 'Ekspor Data', 'Menu rotasi dan kebutuhan bahan (PDF/Excel)'], ['pengaturan', '⚙️', 'Pengaturan', 'Periode, porsi, buffer, versi']];
+  v.innerHTML = '<div class="card">' + L.map(function (x, i) { return '<div class="menuitem" data-k="' + x[0] + '"><i>' + x[1] + '</i><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div></div>'; }).join('') + '</div>';
+  v.querySelectorAll('[data-k]').forEach(function (e) { e.onclick = function () { e.dataset.k === 'tambah' ? tambahMenuBaru() : go(e.dataset.k); }; });
+} };
+
+/* ===== Perbaikan navigasi: halaman yang lambat dimuat tidak boleh menimpa halaman yang sudah dibuka ===== */
+go = async function (name, arg, noPush) {
+  if (!noPush && S.cur && S.cur !== name) S.stack.push(S.cur);
+  S.cur = name;
+  var token = S.navToken = (S.navToken || 0) + 1;
+  var pg = PAGES[name], v = $('#view'), tab = pg && pg.tab ? pg.tab : name;
+  document.body.setAttribute('data-tab', tab);   // warna latar mengikuti tab
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === tab); });
+  $('#title').textContent = pg ? pg.title : 'ChefPlan Pro';
+  $('#hl').textContent = TABS.indexOf(name) >= 0 ? '☰' : '←';
+  v.scrollTop = 0;
+  if (!pg) { v.innerHTML = empty('Halaman belum dipasang', 'Halaman ini belum tersedia. Muat ulang aplikasi.'); return; }
+  var box = document.createElement('div');
+  box.innerHTML = '<div class="empty">Memuat...</div>';
+  v.innerHTML = ''; v.appendChild(box);
+  try { await pg.render(box, arg); }
+  catch (e) { if (token === S.navToken) box.innerHTML = empty('Terjadi kesalahan', e.message); }
+};
+
+/* ===== Tampilan rotasi v2: PIC, kolom Snack Box, penggantian menu per item ===== */
+var MEALS4 = ['Sarapan', 'Makan Siang', 'Makan Malam', 'Snack Box'];
+names = function (a) {
+  return a.length ? a.map(function (x, i) {
+    return '<span class="it">' + (i ? '+ ' : '') + esc(x.Nama) + (x.PIC ? ' <small style="color:var(--mut)">(' + esc(x.PIC) + ')</small>' : '') + (x.Terkunci ? ' 🔒' : '') + '</span>';
+  }).join('') : '<span class="it" style="color:var(--bad)">kosong</span>';
+};
+drawRotasi = function (v) {
+  v = v || $('#view');
+  var c = S.cycle, hari = S.data.hari;
+  if (!hari.length) { v.innerHTML = empty('Rotasi masih kosong', 'Tekan Buat Rotasi Otomatis di Generator.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); return; }
+  var m = hari[0].Tanggal.split('-'), adaSnack = hari.some(function (d) { return d['Snack Box'].length; });
+  var h = '<div class="card"><h3>' + esc(c.Nama) + '</h3><div style="color:var(--mut)">' + BLN_F[+m[1] - 1] + ' ' + m[0] + ' · ' + hari.length + ' hari · Status ' + esc(c.Status) + '</div>' +
+    '<button class="btn alt sm" id="rVal">Validasi Ulang</button><button class="btn bad sm" id="rDel">Hapus Rotasi</button></div>' +
+    '<div class="tabs"><button data-m="tabel" class="' + (S.mode === 'tabel' ? 'on' : '') + '">Tabel</button><button data-m="kartu" class="' + (S.mode === 'kartu' ? 'on' : '') + '">Kartu</button></div>';
+  if (S.mode === 'tabel') {
+    h += '<div class="wrap"><table style="min-width:' + (adaSnack ? 980 : 760) + 'px"><thead><tr><th>Tanggal</th><th>Sarapan</th><th>Siang</th><th>Malam</th>' + (adaSnack ? '<th>Snack Box</th>' : '') + '<th></th></tr></thead><tbody>' + hari.map(function (d) {
+      return '<tr class="tap' + (d.Minggu ? ' sun' : '') + '" data-t="' + d.Tanggal + '"><td class="d">' + d.Tanggal.slice(8) + '<small>' + esc(d.Hari.slice(0, 3)) + '</small></td><td>' + names(d['Sarapan']) + '</td><td>' + names(d['Makan Siang']) + '</td><td>' + names(d['Makan Malam']) + '</td>' +
+        (adaSnack ? '<td>' + (d['Snack Box'].length ? names(d['Snack Box']) : '') + '</td>' : '') + '<td><span class="dot ' + (d.Status === 'TIDAK VALID' ? 'TIDAK' : d.Status) + '"></span></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  } else {
+    h += hari.map(function (d) {
+      return '<div class="card tap" data-t="' + d.Tanggal + '"' + (d.Minggu ? ' style="background:var(--sun)"' : '') + '><div style="display:flex;justify-content:space-between"><b style="color:var(--navy)">' + esc(d.Hari) + ', ' + fmtD(d.Tanggal) + '</b>' + badge(d.Status) + '</div>' +
+        MEALS4.filter(function (k) { return d[k].length; }).map(function (k) { return '<div style="margin-top:6px"><small style="color:var(--mut)">' + k + '</small>' + names(d[k]) + '</div>'; }).join('') + '</div>';
+    }).join('');
+  }
+  v.innerHTML = h;
+  v.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { S.mode = b.dataset.m; drawRotasi(); }; });
+  v.querySelectorAll('[data-t]').forEach(function (r) { r.onclick = function () { openDay(r.dataset.t); }; });
+  $('#rVal').onclick = async function () { var r = await run(function () { return call('validateCycle', { ID_Siklus: S.cid }); }, 'Memvalidasi...'); if (r) { showValidasi(r); S.data = await call('getCycle', { ID_Siklus: S.cid }); drawRotasi(); } };
+  $('#rDel').onclick = function () { hapusRotasi(c); };
+};
+async function kandidat() { if (!S.kd) S.kd = await call('kandidatMenu'); return S.kd; }
+openDay = async function (tgl) {
+  var d = S.data.hari.filter(function (x) { return x.Tanggal === tgl; })[0], kd = await run(kandidat);
+  if (!d || !kd) return;
+  var kolam = { P: 'lauk', V: 'sayur', D: 'pendamping', R: 'rebusan', K: 'karbo', N: 'snack' }, dis = S.cycle.Status === 'Disetujui';
+  var h = '<h3>' + esc(d.Hari) + ', ' + fmtD(tgl) + '</h3><p>' + badge(d.Status) + (dis ? ' <small>Siklus disetujui — buka kunci untuk mengubah.</small>' : '') + '</p>';
+  MEALS4.forEach(function (meal, mi) {
+    var items = d[meal];
+    if (!items.length) return;
+    var lock = items.every(function (x) { return x.Terkunci; });
+    h += '<div class="meal"><h4>' + meal + (lock ? ' 🔒' : '') + '</h4>';
+    items.forEach(function (x) {
+      var c = x.Slot.charAt(0), off = dis || x.Terkunci || c === 'F';
+      var pool = (kd[kolam[c]] || []).filter(function (o) { return c !== 'P' ? true : (meal === 'Sarapan' ? ['Ayam', 'Telur'].indexOf(o.Kategori) >= 0 : o.Kelompok === x.Kelompok); });
+      var ada = pool.some(function (o) { return o.ID_Masakan === x.ID_Masakan; });
+      h += '<div style="margin-top:8px"><select data-row="' + esc(x.ID_Rotasi) + '" data-awal="' + esc(x.ID_Masakan) + '" ' + (off ? 'disabled' : '') + '>' +
+        (ada ? '' : '<option value="' + esc(x.ID_Masakan) + '" selected>' + esc(x.Nama) + '</option>') +
+        pool.map(function (o) { return '<option value="' + esc(o.ID_Masakan) + '"' + (o.ID_Masakan === x.ID_Masakan ? ' selected' : '') + '>' + esc(o.Nama) + '</option>'; }).join('') + '</select>';
+      if (meal === 'Makan Siang' || meal === 'Makan Malam') {
+        h += '<select data-pic="' + esc(x.ID_Rotasi) + '" data-awalpic="' + esc(x.PIC) + '" ' + (dis ? 'disabled' : '') + ' style="margin-top:4px"><option value="">— Penanggung jawab —</option>' +
+          kd.tim.map(function (t) { return '<option value="' + esc(t) + '"' + (t === x.PIC ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
+      }
+      h += '</div>';
+    });
+    if (!dis) h += '<button class="btn sm" data-save="' + mi + '">Simpan</button><button class="btn alt sm" data-lock="' + mi + '">' + (lock ? 'Buka Kunci' : 'Kunci') + '</button>';
+    h += '</div>';
+  });
+  if (!dis) h += '<label style="margin-top:12px"><input type="checkbox" id="picTetap" style="width:auto;min-height:0"> Jadikan PIC tetap untuk menu ini</label>';
+  openSheet(h);
+  document.querySelectorAll('#sheet [data-save]').forEach(function (b) {
+    b.onclick = async function () {
+      var box = b.parentNode, tetap = $('#picTetap') && $('#picTetap').checked, edits = [], last = null;
+      box.querySelectorAll('select[data-row]').forEach(function (s) { if (!s.disabled && s.value !== s.dataset.awal) edits.push(['editSlot', { ID_Rotasi: s.dataset.row, ID_Masakan: s.value }]); });
+      box.querySelectorAll('select[data-pic]').forEach(function (s) { if (!s.disabled && s.value !== s.dataset.awalpic) edits.push(['setPic', { ID_Rotasi: s.dataset.pic, PIC: s.value, tetap: tetap }]); });
+      if (!edits.length) return toast('Tidak ada perubahan.');
+      var ok = await run(async function () { for (var k = 0; k < edits.length; k++) { var r = await call(edits[k][0], edits[k][1]); last = r.cycle || r; } return true; }, 'Menyimpan...');
+      if (ok && last) { S.data = last; S.cycle = last.siklus; closeSheet(); drawRotasi(); toast('Tersimpan. Jalankan Validasi Ulang untuk memeriksa aturan.', 'ok'); }
+    };
+  });
+  document.querySelectorAll('#sheet [data-lock]').forEach(function (b) {
+    b.onclick = async function () {
+      var lockNow = b.textContent === 'Kunci';
+      var r = await run(function () { return call('toggleLockSlot', { ID_Siklus: S.cid, Tanggal: tgl, Waktu_Makan: MEALS4[+b.dataset.lock], Terkunci: lockNow }); });
+      if (r) { S.data = r; S.cycle = r.siklus; closeSheet(); drawRotasi(); toast(lockNow ? 'Terkunci.' : 'Kunci dibuka.', 'ok'); }
+    };
+  });
+};
+
+/* ===== Generator: kartu aturan baru + info pembawaan menu bulan lalu ===== */
+(function () {
+  var asli = PAGES.generator.render;
+  PAGES.generator.render = async function (v) {
+    await asli(v);
+    var pilih = $('#g_pick'), opt = pilih && pilih.options[pilih.selectedIndex];
+    if (S.cid && opt && opt.value) {
+      var m = /^(.*) \((Draf|Terkunci|Disetujui)\)$/.exec(opt.textContent) || [null, opt.textContent, ''];
+      var tombol = v.querySelector('button[data-a="setuju"]');
+      if (tombol) {
+        tombol.parentNode.insertAdjacentHTML('afterend', '<button class="btn bad" id="gDel">Hapus Rotasi Ini</button>');
+        $('#gDel').onclick = function () { hapusRotasi({ ID_Siklus: S.cid, Nama: m[1], Status: m[2] }); };
+      }
+    }
+    var cards = v.querySelectorAll('.card'), last = cards[cards.length - 1];
+    if (last && /Aturan Generator/.test(last.textContent)) last.innerHTML = '<h3>Aturan Generator</h3><ul class="list">' +
+      '<li><b>Sarapan:</b> 1 karbo + 1 lauk (olahan ayam &amp; telur bergantian) + 1 sayur ringan (pecel/tumisan) + 2 rebusan. Tanpa menu berat. Menu bersantan hanya <b>hari Rabu</b> (1x). <b>Minggu:</b> Nasi Kuning + Mie Goreng + 1 lauk + 3 rebusan. <b>Jumat:</b> paket Bubur Ayam.</li>' +
+      '<li><b>Rebusan:</b> kentang, pisang, ubi jalar, singkong, wortel, labu siam, jagung manis, labu kuning.</li>' +
+      '<li><b>Lunch &amp; Dinner:</b> tiap sesi 3 lauk = <b>ayam + ikan + 1 lauk ketiga</b> (telur / bebek / udang / cumi, digilir adil) &mdash; berkuah, goreng, tumisan &mdash; + 1 sayur + 1 pendamping (tahu, tempe, bihun goreng, perkedel kentang, bakwan sayur, bakwan jagung, mie goreng). Ada Indonesian &amp; Chinese. Tiap menu punya penanggung jawab masak.</li>' +
+      '<li><b>Daging:</b> 2x seminggu menggantikan lauk ketiga (berkuah/tumisan). W1 Sen &amp; Kam, W2 Sel &amp; Sab, W3 Rab &amp; Jum, W4 Sel &amp; Sab, W5 = W1. Tidak ada di hari Minggu.</li><li><b>Snack box:</b> Selasa &amp; Sabtu.</li>' +
+'<li><b>Rotasi:</b> Minggu 1 = Minggu 3 = Minggu 5, Minggu 2 = Minggu 4. Siklus berikutnya membawa 50% menu bulan sebelumnya.</li></ul>';
+  };
+  var hg = hasilGen;
+  hasilGen = function (r) {
+    hg(r);
+    var info = r.bawa ? 'Menu dibawa dari <b>' + esc(r.bawa.dari) + '</b>: sekitar ' + r.bawa.persen + '% (sisanya menu baru).' : 'Belum ada siklus bulan sebelumnya, semua menu disusun baru.';
+    $('#sheet').insertAdjacentHTML('beforeend', '<p style="margin-top:12px"><small>' + info + '</small></p>');
+  };
+})();
+
+/* ===== Header: tulisan kecil "by Chef Berto Leumara" di bawah judul, tampil di SEMUA halaman ===== */
+(function () {
+  var h = $('#title');
+  if (!h || $('#sub')) return;
+  var wrap = document.createElement('div');
+  wrap.style.flex = '1';
+  h.parentNode.insertBefore(wrap, h);
+  wrap.appendChild(h);
+  var sub = document.createElement('div');
+  sub.id = 'sub';
+  sub.textContent = 'by Chef Berto Leumara';
+  sub.style.cssText = 'font-size:12px;opacity:.9;margin-top:1px;line-height:1.2';
+  wrap.appendChild(sub);
+})();
+
+/* ===== Tab "Hari Ini": menu yang diolah hari ini + kebutuhan bahannya ===== */
+function siklusUntuk(cs, tgl) {
+  var cocok = cs.filter(function (c) { return String(c.Tgl_Mulai) <= tgl && tgl <= akhirSiklus(c); });
+  return cocok.filter(function (c) { return c.Status === 'Disetujui'; })[0] || cocok[0] || null;
+}
+function teksHariIni(d, h) {
+  var t = 'MENU HARI INI — ' + h.Hari + ', ' + fmtD(h.Tanggal) + '\n' + d.siklus.Nama + ' (' + d.porsi + ' porsi, buffer ' + d.bufferPersen + '%)\n';
+  h.sesi.forEach(function (s) { t += '\n*' + s.nama.toUpperCase() + '*\n'; s.menu.forEach(function (m) { t += '- ' + m.Nama + (m.PIC ? ' (' + m.PIC + ')' : '') + '\n'; }); });
+  t += '\n*TOTAL BAHAN HARI INI*\n';
+  d.rekap.forEach(function (g) { t += g.kategori + ':\n'; g.bahan.forEach(function (b) { t += '- ' + b.Nama + ': ' + b.Jumlah.toLocaleString('id-ID') + ' ' + b.Satuan + '\n'; }); });
+  return t;
+}
+PAGES.hariini = { title: 'Menu Hari Ini', async render(v) {
+  var tgl = S.hiTgl || today(), adalahHariIni = tgl === today();
+  var tombol = '<div class="row2" style="margin-bottom:10px"><button class="btn alt sm" id="hiPrev">◀ Sebelumnya</button><button class="btn alt sm" id="hiNext">Berikutnya ▶</button></div>' +
+    (adalahHariIni ? '' : '<button class="btn sm" id="hiNow" style="width:100%">Kembali ke Hari Ini</button>');
+  var pasang = function () {
+    $('#hiPrev').onclick = function () { S.hiTgl = tglPlus(tgl, -1); go('hariini', null, true); };
+    $('#hiNext').onclick = function () { S.hiTgl = tglPlus(tgl, 1); go('hariini', null, true); };
+    if ($('#hiNow')) $('#hiNow').onclick = function () { S.hiTgl = null; go('hariini', null, true); };
+  };
+  var c = siklusUntuk(await call('listCycles'), tgl);
+  if (!c) {
+    v.innerHTML = tombol + empty('Belum ada menu untuk ' + fmtD(tgl), 'Tidak ada siklus menu yang mencakup tanggal ini. Buat rotasinya di Generator Rotasi.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>');
+    pasang(); return;
+  }
+  var d = await call('rencanaBahan', { ID_Siklus: c.ID_Siklus, dari: tgl, sampai: tgl }), h = d.hari[0];
+  if (!h || !h.sesi.length) { v.innerHTML = tombol + empty('Menu belum tersusun', fmtD(tgl) + ' belum punya menu di siklus ' + c.Nama + '.'); pasang(); return; }
+  S.hiData = { d: d, h: h };
+  var html = tombol + '<div class="card hero"><h3>' + (adalahHariIni ? 'Menu Hari Ini' : 'Menu') + '</h3><div style="font-size:19px;font-weight:700">' + esc(h.Hari) + ', ' + fmtD(h.Tanggal) + '</div>' +
+    '<div style="opacity:.85">' + esc(c.Nama) + ' · ' + esc(c.Status) + ' · ' + d.porsi + ' porsi per sesi (+' + d.bufferPersen + '% buffer)</div></div>';
+  if (d.tanpaGramasi.length) html += '<div class="card note warn" style="font-size:13px">Gramasi belum ada untuk: ' + d.tanpaGramasi.map(esc).join(', ') + '. Isi di tab Resep.</div>';
+  html += h.sesi.map(function (s) {
+    return '<div class="card"><h3>' + esc(s.nama) + '</h3>' + s.menu.map(function (m) {
+      return '<details open style="border-top:1px solid var(--line);padding:6px 0"><summary><b>' + esc(m.Nama) + '</b>' + (m.PIC ? ' <small style="color:var(--mut)">(' + esc(m.PIC) + ')</small>' : '') +
+        (m.adaResep ? '' : ' <small style="color:var(--bad)">gramasi belum ada</small>') + '</summary>' +
+        m.bahan.map(function (b) { return '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--slate);padding-left:14px"><span>' + esc(b.Nama) + ' <small style="color:var(--mut)">' + esc(b.PerPorsi) + '</small></span><span>' + b.Total.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Total.Satuan) + '</span></div>'; }).join('') + '</details>';
+    }).join('') + '</div>';
+  }).join('');
+  html += '<div class="card"><h3>Total Bahan ' + (adalahHariIni ? 'Hari Ini' : fmtD(tgl)) + '</h3>' + d.rekap.map(function (g) {
+    return '<div style="margin-top:8px"><b style="color:var(--blue)">' + esc(g.kategori) + '</b>' + g.bahan.map(function (b) {
+      return '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0"><span>' + esc(b.Nama) + '</span><b>' + b.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Satuan) + '</b></div>';
+    }).join('') + '</div>';
+  }).join('') + '<div class="row2"><button class="btn sm" id="hiPdf">PDF</button><button class="btn alt sm" id="hiWa">WhatsApp</button></div><div id="hiFile"></div></div>';
+  v.innerHTML = html;
+  pasang();
+  $('#hiWa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(teksHariIni(S.hiData.d, S.hiData.h)), '_blank'); };
+  $('#hiPdf').onclick = async function () {
+    var r = await run(function () { return call('exportRencanaBahan', { ID_Siklus: c.ID_Siklus, dari: tgl, sampai: tgl, format: 'pdf' }); }, 'Membuat file...');
+    if (r) $('#hiFile').innerHTML = '<div class="note ok" style="margin-top:8px;margin-bottom:0"><b>File siap ✅</b><br><small>' + esc(r.nama) + '</small><a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.url) + '">Buka File</a></div>';
+  };
+} };
+(function () {   // tombol "Hari Ini" di menu bawah
+  var nav = $('#nav');
+  if (!nav || nav.querySelector('[data-p="hariini"]')) return;
+  var b = document.createElement('button');
+  b.dataset.p = 'hariini';
+  b.innerHTML = '<i>🍳</i>Hari Ini';
+  b.onclick = function () { S.stack = []; S.hiTgl = null; go('hariini', null, true); };
+  nav.insertBefore(b, nav.querySelector('[data-p="rotasi"]'));
+  if (TABS.indexOf('hariini') < 0) TABS.push('hariini');
+})();
+
+/* ===== Hapus rotasi (siklus) agar bisa disusun ulang dari awal ===== */
+async function hapusRotasi(c) {
+  if (c.Status === 'Disetujui') return toast('Siklus sudah Disetujui. Ketuk Buka Kunci Menu di Generator dulu.', 'err');
+  if (!(await confirmBox('Hapus rotasi "' + c.Nama + '" beserta seluruh menunya? Setelah itu Anda bisa membuat rotasi baru. Tindakan ini tidak bisa dibatalkan.'))) return;
+  var r = await run(function () { return call('hapusSiklus', { ID_Siklus: c.ID_Siklus }); }, 'Menghapus rotasi...');
+  if (r) { S.cid = null; S.cycle = null; S.data = null; toast('Rotasi "' + r.Nama + '" dihapus. Silakan buat rotasi baru.', 'ok'); go('generator', null, true); }
+}
+
+var IKON_KAT = { 'Ayam': '🍗', 'Ikan': '🐟', 'Seafood': '🦐', 'Daging Sapi': '🥩', 'Telur': '🥚', 'Bebek': '🦆', 'Hati Ampela': '🍢', 'Nabati': '🫘', 'Sup': '🍲', 'Sayur': '🥦', 'Pendamping': '🥟', 'Rebusan': '🥔', 'Karbo Sarapan': '🍚', 'Snack': '🍡', 'Lainnya': '🌶️' };
+/* Beranda: ringkasan + jumlah menu aktif per kategori (ketuk kategori untuk membuka daftarnya) */
+PAGES.beranda = { title: 'ChefPlan Pro', async render(v) {
+  var d = await call('getDashboard'), c = d.siklusAktif, h = '';
+  window.setBell && setBell(d.statusValidasi);
+  if (c && !S.cid) S.cid = c.ID_Siklus;
+  if (d.kosong) {
+    h += '<div class="card"><h3>Mulai pengaturan</h3><ol class="list"><li>Buka <b>Lainnya → Database Menu</b> dan isi daftar masakan (minimal sesuai kebutuhan jarak pengulangan).</li><li>Tambahkan masakan non-protein <b>Nasi Kuning</b> dan <b>Mi Goreng</b> untuk sarapan Minggu.</li><li>Isi bahan baku dan resep agar food cost terhitung.</li><li>Buka <b>Rotasi → Generator</b> untuk membuat rotasi.</li></ol></div>';
+  }
+  if (c) {
+    var pct = Math.min(100, Math.round(d.hariTersusun / Number(c.Durasi_Hari) * 100));
+    h += '<div class="card hero"><h3>Siklus Aktif</h3><div style="font-size:18px;font-weight:700">' + esc(c.Nama) + '</div><div style="opacity:.85">Mulai ' + fmtD(c.Tgl_Mulai) + ' · ' + esc(c.Durasi_Hari) + ' hari · Status ' + esc(c.Status) + '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span>' + d.hariTersusun + ' dari ' + esc(c.Durasi_Hari) + ' hari tersusun</span>' + badge(d.statusValidasi === 'BELUM DIVALIDASI' ? 'BELUM' : d.statusValidasi) + '</div></div>';
+  } else if (!d.kosong) {
+    h += empty('Belum ada siklus', 'Buat rotasi pertama Anda di Generator Rotasi.');
+  }
+  h += '<div class="grid"><div class="tile" onclick="go(\'generator\')"><i>⚙️</i>Generator Rotasi</div><div class="tile" onclick="go(\'resep\')"><i>📖</i>Database Resep</div><div class="tile" onclick="go(\'bahan\')"><i>🧾</i>Kebutuhan Bahan</div><div class="tile" onclick="go(\'ekspor\')"><i>📤</i>Ekspor Laporan</div></div>' +
+    '<div class="card" style="margin-top:12px;display:flex;justify-content:space-around;text-align:center"><div><b style="font-size:22px;color:var(--navy)">' + d.jumlahMenuAktif + '</b><br><small>Masakan aktif</small></div><div><b style="font-size:22px;color:var(--navy)">' + d.jumlahBahan + '</b><br><small>Bahan baku</small></div></div>';
+  h += '<div class="card"><h3>Menu Aktif per Kategori</h3><div class="katgrid">' + (d.perKategori || []).map(function (k) {
+    return '<div class="kat" data-k="' + esc(k.nama) + '"><span class="ki">' + (IKON_KAT[k.nama] || '🍽️') + '</span><div><small>' + esc(k.nama === 'Daging Sapi' ? 'Daging' : k.nama) + '</small><b>' + k.jumlah + '</b><small>menu</small></div></div>';
+  }).join('') + '</div><div class="kattot">Total ' + d.jumlahMenuAktif + ' menu aktif · ' + d.jumlahBahan + ' bahan baku</div></div>';
+  v.innerHTML = h;
+  v.querySelectorAll('.kat').forEach(function (e) {
+    e.onclick = async function () {
+      var k = e.dataset.k;
+      await go('menu');
+      if (KATS.indexOf(k) >= 0 && $('#mk')) { $('#mk').value = k; $('#mk').oninput(); }
+    };
+  });
+} };
+
+</script>
+<script>
+/* ===== Halaman3.html — tab HPP Menu dan Food Cost (melengkapi index.html dan Halaman2.html; jangan dihapus) ===== */
+/* ===== Food Cost (v1): biaya bahan per porsi, per hari, per siklus + budget opsional ===== */
+function angkaRp(s) { s = String(s == null ? '' : s).replace(/[^0-9,\.]/g, ''); return Number(s.replace(/\./g, '').replace(',', '.')) || 0; }
+function fcStatus(real, bud, label) {
+  if (!(bud > 0)) return '';
+  var pc = Math.round(real * 100 / bud), c = pc > 100 ? 'var(--bad)' : (pc > 90 ? 'var(--warn)' : 'var(--ok)');
+  return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>' + label + '</span><b style="color:' + c + '">' + pc + '%</b></div>' +
+    '<div style="height:8px;background:var(--silver);border-radius:6px;overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:' + Math.min(pc, 100) + '%;background:' + c + '"></i></div>' +
+    '<small style="color:var(--mut)">Realisasi ' + rp(real) + ' dari budget ' + rp(bud) + (pc > 100 ? ' · melebihi budget ' + rp(real - bud) : '') + '</small></div>';
+}
+PAGES.foodcost = { title: 'Food Cost', tab: 'lainnya', async render(v) {
+  var cs = await call('listCycles');
+  if (!cs.length) return needCycle(v);
+  var sid = S.fsid && cs.some(function (c) { return c.ID_Siklus === S.fsid; }) ? S.fsid : (S.cid && cs.some(function (c) { return c.ID_Siklus === S.cid; }) ? S.cid : cs[0].ID_Siklus);
+  var d = await call('getFoodCost', { ID_Siklus: sid });
+  S.fsid = sid; S.fc = d;
+  var pct = d.bahanTotal ? Math.round(d.bahanBerharga * 100 / d.bahanTotal) : 0, kosong = d.hariAktif === 0;
+  var h = fcTabs('foodcost') + '<div class="card">' + sel('fc_s', 'Siklus menu', cs.map(function (c) { return [c.ID_Siklus, c.Nama]; }), sid) + '</div>';
+  if (kosong) { v.innerHTML = h + empty('Rotasi masih kosong', 'Buat rotasi dulu di Generator, lalu isi harga bahan.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); $('#fc_s').onchange = function () { S.fsid = this.value; go('foodcost', null, true); }; fcTabsBind(v); return; }
+  h += '<div class="card hero"><h3>Total biaya bahan siklus</h3><div style="font-size:28px;font-weight:800">' + rp(d.totalBiaya) + '</div>' +
+    '<div style="opacity:.9;font-size:13px">' + d.hariAktif + ' hari · ' + d.porsi + ' porsi per sesi · termasuk buffer ' + d.bufferPersen + '%</div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div><small>Harga terisi: ' + d.bahanBerharga + ' dari ' + d.bahanTotal + ' bahan terpakai (' + pct + '%)</small>' + (d.hpp.overheadPersen > 0 ? '<div style="margin-top:8px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px">HPP total (bahan + overhead ' + d.hpp.overheadPersen + '%): <b>' + rp(d.hpp.hppTotal) + '</b></div>' : '') + '</div>';
+  if (d.tanpaHarga.length) h += '<div class="card note warn" style="font-size:13px"><b>Angka belum final</b><br>' + d.tanpaHarga.length + ' bahan belum punya harga dan dihitung Rp 0: ' +
+    d.tanpaHarga.slice(0, 6).map(function (b) { return esc(b.Nama); }).join(', ') + (d.tanpaHarga.length > 6 ? ', dan lainnya' : '') + '.<button class="btn act" id="fcHrg">Isi Harga Bahan</button></div>';
+  else h += '<div class="card note ok" style="font-size:13px"><b>Semua bahan terpakai sudah berharga ✅</b><button class="btn alt sm" id="fcHrg">Ubah Harga Bahan</button></div>';
+  var ic = { 'Sarapan': '🌅', 'Makan Siang': '🍛', 'Makan Malam': '🌙', 'Snack Box': '🥡' };
+  h += '<div class="card"><h3>Biaya per orang (rata-rata)</h3><div class="tile" style="margin-bottom:10px"><i>👤</i>' + rp(d.rataPerOrangHari) + '<div style="font-weight:500;font-size:12px;color:var(--mut)">per orang per hari (semua waktu makan)' + (d.hpp.overheadPersen > 0 ? '<br>HPP per orang per hari: <b>' + rp(d.hpp.hppPerOrangHari) + '</b>' : '') + '</div></div><div class="grid">' +
+    d.perMeal.map(function (m) { return '<div class="tile"><i>' + ic[m.nama] + '</i>' + (m.hari ? rp(m.rata) : '–') + '<div style="font-weight:500;font-size:12px;color:var(--mut)">' + esc(m.nama) + ' · per porsi</div></div>'; }).join('') + '</div></div>';
+  var b = d.budget, adaB = b.porsiHari > 0 || b.siklus > 0;
+  h += '<div class="card"><h3>Budget (opsional)</h3>' +
+    (adaB ? fcStatus(d.rataPerOrangHari, b.porsiHari, 'Per orang per hari') + fcStatus(d.totalBiaya, b.siklus, 'Total siklus') + (d.tanpaHarga.length ? '<small style="color:var(--warn)">Perbandingan belum akurat karena harga belum lengkap.</small>' : '')
+      : '<small style="color:var(--mut)">Saat ini kantin tanpa batas budget, jadi tidak ada peringatan. Isi angka di bawah bila nanti dibutuhkan. Kosongkan atau isi 0 untuk menonaktifkan.</small>') +
+    fld('fc_bp', 'Budget per orang per hari (Rp)', b.porsiHari || '', 'text', 'inputmode="numeric" placeholder="0 = tanpa batas"') +
+    fld('fc_bs', 'Budget total per siklus (Rp)', b.siklus || '', 'text', 'inputmode="numeric" placeholder="0 = tanpa batas"') + '<button class="btn alt" id="fcBud">Simpan Budget</button></div>';
+  h += '<div class="card"><h3>Biaya per kategori bahan</h3>' + (d.kategori.length ? d.kategori.map(function (k) {
+    return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>' + esc(k.kategori) + '</span><b>' + rp(k.biaya) + ' <small style="color:var(--mut);font-weight:500">(' + k.persen + '%)</small></b></div>' +
+      '<div style="height:7px;background:var(--silver);border-radius:6px;overflow:hidden;margin-top:3px"><i style="display:block;height:100%;width:' + Math.min(k.persen, 100) + '%;background:var(--gold)"></i></div></div>';
+  }).join('') : '<small style="color:var(--mut)">Belum ada biaya. Isi harga bahan dulu.</small>') + '</div>';
+  h += '<div class="card"><h3>10 bahan termahal</h3>' + d.topBahan.map(function (t, i) {
+    return '<div style="display:flex;justify-content:space-between;border-top:' + (i ? '1px solid var(--line)' : '0') + ';padding:6px 0"><span>' + esc(t.Nama) + '<small style="display:block;color:var(--mut)">' + t.qty.toLocaleString('id-ID') + ' ' + esc(t.Satuan_Dasar) + ' · ' + rp(t.Harga_Satuan) + '/' + esc(t.Satuan_Dasar) + '</small></span><b>' + rp(t.biaya) + '</b></div>';
+  }).join('') + '</div>';
+  h += '<details class="card"><summary style="font-weight:700;color:var(--navy)">Biaya bahan per menu (' + d.menu.length + ' menu)</summary>' + d.menu.map(function (m) {
+    return '<div data-hid="' + esc(m.ID_Masakan) + '" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;margin-top:6px;cursor:pointer"><span>' + esc(m.Nama) + '<small style="display:block;color:var(--mut)">tampil ' + m.kali + 'x' +
+      (!m.adaResep ? ' · <span style="color:var(--bad)">resep kosong</span>' : (!m.hargaLengkap ? ' · <span style="color:var(--warn)">harga belum lengkap</span>' : '')) + '</small></span><b>' + rp(m.biayaPerPorsi) + '</b></div>';
+  }).join('') + '<small style="color:var(--mut)">Biaya bahan untuk 1 porsi. Ketuk menu untuk melihat rincian HPP.</small><button class="btn alt" onclick="go(\'hppmenu\', null, true)">Buka HPP Menu</button></details>';
+  h += '<details class="card"><summary style="font-weight:700;color:var(--navy)">Biaya per hari (' + d.hari.length + ' hari)</summary><div class="wrap" style="margin-top:8px"><table><tr><th>Tanggal</th><th>Sarapan</th><th>Siang</th><th>Malam</th><th>Snack</th><th>Per porsi</th><th>Total hari</th></tr>' +
+    d.hari.map(function (r) {
+      var c = function (x) { return '<td>' + (x === null ? '–' : rp(x)) + '</td>'; };
+      return '<tr' + (r.Hari === 'Minggu' ? ' class="sun"' : '') + '><td class="d">' + esc(r.Hari) + '<small>' + fmtD(r.Tanggal) + '</small></td>' + c(r['Sarapan']) + c(r['Makan Siang']) + c(r['Makan Malam']) + c(r['Snack Box']) + '<td><b>' + rp(r.perPorsi) + '</b></td><td><b>' + rp(r.totalHari) + '</b></td></tr>';
+    }).join('') + '</table></div><small style="color:var(--mut)">Sarapan sampai Snack = Rp per porsi. Total hari sudah dikali porsi dan buffer.</small></details>';
+  h += '<div class="card"><h3>Ekspor laporan</h3><div class="row2"><button class="btn sm" id="fcPdf">PDF</button><button class="btn alt sm" id="fcXls">Excel</button></div><div id="fcFile"></div></div>';
+  v.innerHTML = h;
+  fcTabsBind(v);
+  v.querySelectorAll('[data-hid]').forEach(function (e) { e.onclick = function () { go('hppmenu', e.dataset.hid, true); }; });
+  $('#fc_s').onchange = function () { S.fsid = this.value; go('foodcost', null, true); };
+  $('#fcHrg').onclick = function () { go('hargabahan'); };
+  $('#fcBud').onclick = async function () {
+    var r = await run(function () { return call('saveBudget', { budget_porsi_hari: angkaRp(gv('fc_bp')), budget_siklus: angkaRp(gv('fc_bs')) }); }, 'Menyimpan...');
+    if (r) { toast('Budget tersimpan.', 'ok'); go('foodcost', null, true); }
+  };
+  var eks = async function (f) {
+    var r = await run(function () { return call('exportFoodCost', { ID_Siklus: sid, format: f }); }, 'Membuat file...');
+    if (r) $('#fcFile').innerHTML = '<div class="note ok" style="margin-top:8px;margin-bottom:0"><b>File siap ✅</b><br><small>' + esc(r.nama) + ' (folder Drive “ChefPlan Pro Export”)</small>' +
+      '<a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.url) + '">Buka File</a><a class="btn alt" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.downloadUrl) + '">Unduh</a></div>';
+  };
+  $('#fcPdf').onclick = function () { eks('pdf'); }; $('#fcXls').onclick = function () { eks('xlsx'); };
+} };
+
+/* ===== Harga Bahan: harga per satuan dasar (kg / liter / butir) ===== */
+PAGES.hargabahan = { title: 'Harga Bahan', tab: 'lainnya', async render(v) {
+  var all = (await call('listBahan', {})).filter(function (x) { return x.Aktif; });
+  v.innerHTML = fcTabs('hargabahan') + '<div class="card" id="hInfo" style="font-size:13px"></div><input id="hq" placeholder="🔍 Cari bahan...">' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="hk" style="width:20px;min-height:0;height:20px"> Hanya yang belum berharga</label><div class="card" id="hList" style="padding:6px 10px"></div>';
+  fcTabsBind(v);
+  function draw() {
+    var q = gv('hq').toLowerCase(), k = $('#hk').checked, n = all.filter(function (x) { return x.Harga_Satuan > 0; }).length;
+    $('#hInfo').innerHTML = '<b>' + n + ' dari ' + all.length + ' bahan</b> sudah berharga. Isi harga per satuan dasar (per kg, per liter, atau per butir). Harga 0 dihitung sebagai belum diisi.';
+    var f = all.filter(function (x) { return (!q || x.Nama.toLowerCase().indexOf(q) >= 0) && (!k || !(x.Harga_Satuan > 0)); })
+      .sort(function (a, b) { return ((a.Harga_Satuan > 0) - (b.Harga_Satuan > 0)) || a.Nama.localeCompare(b.Nama); });
+    $('#hList').innerHTML = f.length ? f.map(function (x) {
+      return '<div class="menuitem" data-id="' + esc(x.ID_Bahan) + '"><i>🏷️</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc(x.Kategori || 'Lainnya') + ' · per ' + esc(x.Satuan_Dasar) + (x.Supplier ? ' · ' + esc(x.Supplier) : '') + '</small></div>' +
+        (x.Harga_Satuan > 0 ? '<b>' + rp(x.Harga_Satuan) + '</b>' : '<span class="badge" style="background:var(--warn)">Belum diisi</span>') + '</div>';
+    }).join('') : '<div class="empty">Tidak ada bahan.</div>';
+    $('#hList').querySelectorAll('[data-id]').forEach(function (e) { e.onclick = function () { formHarga(all.filter(function (x) { return x.ID_Bahan === e.dataset.id; })[0]); }; });
+  }
+  function formHarga(b) {
+    openSheet('<h3>' + esc(b.Nama) + '</h3><small style="color:var(--mut)">' + esc(b.Kategori || 'Lainnya') + (b.Tgl_Harga ? ' · harga terakhir diubah ' + esc(b.Tgl_Harga) : '') + '</small>' +
+      fld('h_hrg', 'Harga per ' + b.Satuan_Dasar + ' (Rp)', b.Harga_Satuan || '', 'text', 'inputmode="numeric" placeholder="contoh: 45000"') + fld('h_sup', 'Supplier (opsional)', b.Supplier || '') + '<button class="btn" id="hSave">Simpan Harga</button>');
+    $('#hSave').onclick = async function () {
+      var r = await run(function () { return call('saveHargaBahan', { ID_Bahan: b.ID_Bahan, Harga_Satuan: angkaRp(gv('h_hrg')), Supplier: gv('h_sup') }); }, 'Menyimpan...');
+      if (r) { b.Harga_Satuan = r.Harga_Satuan; b.Tgl_Harga = r.Tgl_Harga; b.Supplier = gv('h_sup').trim(); closeSheet(); draw(); toast('Harga tersimpan.', 'ok'); }
+    };
+  }
+  $('#hq').oninput = draw; $('#hk').onchange = draw; draw();
+} };
+
+/* ===== Menambah dua baris di menu Lainnya tanpa mengubah Halaman2.html ===== */
+(function () {
+  var asli = PAGES.lainnya.render;
+  PAGES.lainnya.render = async function (v) {
+    await asli(v);
+    var ref = v.querySelector('[data-k="dbbahan"]'), kartu = v.querySelector('.card');
+    [['hppmenu', '🧮', 'HPP Menu', 'HPP per porsi, harga jual saran, rumus otomatis'], ['foodcost', '💰', 'Food Cost', 'Biaya bahan per porsi, per hari, per siklus, dan budget'], ['hargabahan', '🏷️', 'Harga Bahan', 'Isi harga per kg / liter untuk menghitung food cost']].reverse().forEach(function (x) {
+      var e = document.createElement('div');
+      e.className = 'menuitem';
+      e.innerHTML = '<i>' + x[1] + '</i><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div>';
+      e.onclick = function () { go(x[0]); };
+      if (ref && ref.parentNode) ref.parentNode.insertBefore(e, ref.nextSibling); else if (kartu) kartu.appendChild(e);
+    });
+  };
+})();
+/* ===== Tab bersama: HPP Menu | Food Cost | Harga Bahan ===== */
+function fcTabs(a) {
+  return '<div class="tabs">' + [['hppmenu', 'HPP Menu'], ['foodcost', 'Food Cost'], ['hargabahan', 'Harga Bahan']].map(function (x) {
+    return '<button data-go="' + x[0] + '" class="' + (a === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
+  }).join('') + '</div>';
+}
+function fcTabsBind(v) {
+  v.querySelectorAll('.tabs [data-go]').forEach(function (b) { b.onclick = function () { if (!b.classList.contains('on')) go(b.dataset.go, null, true); }; });
+}
+function qtyTxt(q, sat) {
+  var f = function (n, m) { return n.toLocaleString('id-ID', { maximumFractionDigits: m }); };
+  return sat === 'kg' ? f(q * 1000, 1) + ' g' : (sat === 'l' ? f(q * 1000, 1) + ' ml' : f(q, 2) + ' ' + sat);
+}
+
+/* ===== HPP Menu: biaya bahan + overhead + harga jual saran, otomatis dari resep x harga bahan ===== */
+var HPPS = { q: '', kat: '', urut: 'nama', f: 'semua', n: 60 };
+PAGES.hppmenu = { title: 'HPP Menu', tab: 'lainnya', async render(v, arg) {
+  var d = await call('listHPP', {}), pg = d.pengaturan, all = d.menu, r = d.ringkasan;
+  var pct = r.adaResep ? Math.round(r.hargaLengkap * 100 / r.adaResep) : 0;
+  v.innerHTML = fcTabs('hppmenu') +
+    '<div class="card hero"><h3>HPP per porsi, otomatis</h3><div style="font-size:15px">Dihitung dari resep × harga bahan. Angkanya sama dengan yang dipakai di tab Food Cost.</div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<small>' + r.hargaLengkap + ' dari ' + r.adaResep + ' menu ber-resep sudah berharga lengkap · ' + r.aktif + ' menu aktif</small></div>' +
+    (r.adaResep && r.hargaLengkap < r.adaResep ? '<div class="card note warn" style="font-size:13px"><b>Sebagian HPP belum final</b><br>' + (r.adaResep - r.hargaLengkap) + ' menu punya bahan yang belum berharga.<button class="btn act" id="hpHrg">Isi Harga Bahan</button></div>' : '') +
+    '<details class="card"><summary style="font-weight:700;color:var(--navy)">Rumus &amp; pengaturan HPP</summary><ul class="list" style="font-size:13px"><li><b>Biaya bahan</b> = Σ (berat bersih ÷ edible yield × harga per satuan)</li><li><b>Overhead</b> = biaya bahan × overhead % (tenaga kerja, gas, listrik, kemasan)</li><li><b>HPP</b> = biaya bahan + overhead</li><li><b>Harga jual saran</b> = biaya bahan ÷ target food cost %, dibulatkan naik ke Rp 500</li><li><b>Margin kotor</b> = harga jual saran − HPP</li></ul>' +
+    '<div class="row2"><div>' + fld('hp_oh', 'Overhead (%)', pg.overheadPersen || '', 'text', 'inputmode="decimal" placeholder="0 = tidak dipakai"') + '</div><div>' + fld('hp_fc', 'Target food cost (%)', pg.targetFcPersen || '', 'text', 'inputmode="decimal" placeholder="0 = tidak dipakai"') + '</div></div>' +
+    '<button class="btn alt" id="hpSet">Simpan Pengaturan</button><small style="color:var(--mut)">Kantin tanpa batas budget bisa membiarkan keduanya 0. Isi bila nanti dipakai untuk catering atau penawaran harga.</small></details>' +
+    '<input id="hp_q" placeholder="🔍 Cari menu..." value="' + esc(HPPS.q) + '"><div class="row2" style="margin-top:8px">' + sel('hp_k', '', [['', 'Semua kategori']].concat(uniq(all, 'Kategori_Protein')), HPPS.kat) +
+    sel('hp_u', '', [['nama', 'Urut nama'], ['tinggi', 'HPP tertinggi'], ['rendah', 'HPP terendah']], HPPS.urut) + '</div>' +
+    '<div class="tabs" id="hp_f" style="margin-top:8px"><button data-f="semua">Semua</button><button data-f="siap">Siap</button><button data-f="belum">Perlu dilengkapi</button></div>' +
+    '<div class="card" id="hp_l" style="padding:6px 10px"></div><button class="btn alt" id="hp_more" style="display:none">Tampilkan lebih banyak</button>' +
+    '<div class="card"><h3>Ekspor daftar HPP</h3><div class="row2"><button class="btn sm" id="hpPdf">PDF</button><button class="btn alt sm" id="hpXls">Excel</button></div><div id="hpFile"></div></div>';
+  fcTabsBind(v);
+  function draw() {
+    HPPS.q = gv('hp_q'); HPPS.kat = gv('hp_k'); HPPS.urut = gv('hp_u');
+    var q = HPPS.q.toLowerCase();
+    var f = all.filter(function (x) {
+      return (!q || x.Nama.toLowerCase().indexOf(q) >= 0) && (!HPPS.kat || x.Kategori_Protein === HPPS.kat) &&
+        (HPPS.f === 'semua' || (HPPS.f === 'siap' ? x.hargaLengkap : !x.hargaLengkap));
+    }).sort(function (a, b) { return HPPS.urut === 'tinggi' ? b.hpp - a.hpp : (HPPS.urut === 'rendah' ? a.hpp - b.hpp : a.Nama.localeCompare(b.Nama)); });
+    v.querySelectorAll('#hp_f button').forEach(function (b) { b.classList.toggle('on', b.dataset.f === HPPS.f); });
+    $('#hp_l').innerHTML = f.length ? f.slice(0, HPPS.n).map(function (x) {
+      var st = !x.adaResep ? '<span style="color:var(--bad)">resep kosong</span>' : (!x.hargaLengkap ? '<span style="color:var(--warn)">harga belum lengkap</span>' : '');
+      return '<div class="menuitem" data-id="' + esc(x.ID_Masakan) + '"><i>🍲</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc([x.Kategori_Protein, x.adaResep ? x.nBahan + ' bahan' : ''].filter(Boolean).join(' · ')) + (st ? ' · ' : '') + st + '</small></div>' +
+        '<div style="text-align:right">' + (x.adaResep ? '<b>' + rp(x.hpp) + '</b>' + (x.hargaJual ? '<small>jual ' + rp(x.hargaJual) + '</small>' : '') : '<b style="color:var(--mut)">–</b>') + '</div></div>';
+    }).join('') : '<div class="empty">Tidak ada menu.</div>';
+    $('#hp_more').style.display = f.length > HPPS.n ? 'block' : 'none';
+    $('#hp_more').textContent = 'Tampilkan lebih banyak (' + (f.length - HPPS.n) + ' lagi)';
+    $('#hp_l').querySelectorAll('[data-id]').forEach(function (e) { e.onclick = function () { detailHPP(e.dataset.id); }; });
+  }
+  $('#hp_q').oninput = function () { HPPS.n = 60; draw(); };
+  $('#hp_k').onchange = $('#hp_u').onchange = function () { HPPS.n = 60; draw(); };
+  v.querySelectorAll('#hp_f button').forEach(function (b) { b.onclick = function () { HPPS.f = b.dataset.f; HPPS.n = 60; draw(); }; });
+  $('#hp_more').onclick = function () { HPPS.n += 60; draw(); };
+  if ($('#hpHrg')) $('#hpHrg').onclick = function () { go('hargabahan', null, true); };
+  $('#hpSet').onclick = async function () {
+    var x = await run(function () { return call('saveHPPSetting', { hpp_overhead_persen: angkaRp(gv('hp_oh')), hpp_target_fc_persen: angkaRp(gv('hp_fc')) }); }, 'Menyimpan...');
+    if (x) { toast('Pengaturan HPP tersimpan.', 'ok'); go('hppmenu', null, true); }
+  };
+  var eks = async function (fm) {
+    var x = await run(function () { return call('exportHPPMenu', { format: fm }); }, 'Membuat file...');
+    if (x) $('#hpFile').innerHTML = '<div class="note ok" style="margin-top:8px;margin-bottom:0"><b>File siap ✅</b><br><small>' + esc(x.nama) + ' (folder Drive “ChefPlan Pro Export”)</small>' +
+      '<a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(x.url) + '">Buka File</a><a class="btn alt" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(x.downloadUrl) + '">Unduh</a></div>';
+  };
+  $('#hpPdf').onclick = function () { eks('pdf'); }; $('#hpXls').onclick = function () { eks('xlsx'); };
+  draw();
+  if (arg) detailHPP(arg);
+} };
+async function detailHPP(id) {
+  var r = await run(function () { return call('getHPPMenu', { ID_Masakan: id }); }, 'Memuat rincian...');
+  if (!r) return;
+  var h = r.hitung, pg = r.pengaturan, tot = h.bahan || 1;
+  var baris = r.bahan.length ? r.bahan.map(function (b) {
+    return '<tr><td>' + esc(b.Nama) + '<small style="display:block;color:var(--mut)">bersih ' + (+b.Qty_Per_Porsi).toLocaleString('id-ID') + ' ' + esc(b.Satuan) + ' · yield ' + b.Edible_Yield_Persen + '%</small></td><td>' + qtyTxt(b.BeliPerPorsi, b.Satuan_Dasar) +
+      '</td><td>' + (b.Harga_Satuan > 0 ? rp(b.Harga_Satuan) + '<small style="display:block;color:var(--mut)">per ' + esc(b.Satuan_Dasar) + '</small>' : '<span style="color:var(--warn)">belum diisi</span>') + '</td><td><b>' + rp(b.Biaya) + '</b></td></tr>';
+  }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--bad)">Resep belum diisi. Isi gramasi di tab Resep.</td></tr>';
+  var ln = function (a, b, tebal) { return '<div style="display:flex;justify-content:space-between;padding:4px 0;' + (tebal ? 'font-weight:800;border-top:1px solid var(--line);margin-top:4px;padding-top:8px' : '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; };
+  openSheet('<h3>' + esc(r.Nama) + '</h3><small style="color:var(--mut)">' + esc([r.Kategori_Protein, r.Jenis_Hidangan].filter(Boolean).join(' · ')) + '</small>' +
+    '<div class="wrap" style="margin-top:8px"><table style="min-width:0;font-size:12.5px"><tr><th>Bahan</th><th>Beli / porsi</th><th>Harga</th><th>Biaya</th></tr>' + baris + '</table></div>' +
+    (r.peringatan.length ? '<small style="color:var(--warn);display:block;margin-top:6px">' + r.peringatan.map(esc).join('<br>') + '</small>' : '') +
+    '<div style="margin-top:10px">' + ln('Biaya bahan / porsi', rp(h.bahan)) + ln('Overhead ' + (pg.overheadPersen || 0) + '%', rp(h.overhead)) + ln('HPP / porsi', rp(h.hpp), true) +
+    (h.hargaJual ? ln('Harga jual saran (food cost ' + pg.targetFcPersen + '%)', rp(h.hargaJual)) + ln('Margin kotor / porsi', rp(h.margin)) : '<small style="color:var(--mut)">Isi target food cost di pengaturan HPP untuk melihat harga jual saran.</small>') + '</div>' +
+    '<label>Hitung untuk jumlah porsi</label><input id="hd_p" type="text" inputmode="numeric" value="' + r.porsiDefault + '"><div id="hd_r" style="margin-top:6px"></div>' +
+    '<button class="btn alt" id="hdHrg">Atur Harga Bahan</button>');
+  var hit = function () {
+    var n = angkaRp(gv('hd_p'));
+    $('#hd_r').innerHTML = ln('Total bahan ' + n.toLocaleString('id-ID') + ' porsi', rp(h.bahan * n)) + ln('Total HPP', rp(h.hpp * n), true);
+  };
+  $('#hd_p').oninput = hit; hit();
+  $('#hdHrg').onclick = function () { closeSheet(); go('hargabahan', null, true); };
+}
+
+/* ===== Beranda: dua tile baru (HPP & Food Cost, Pengaturan) sesudah empat tile yang ada ===== */
+(function () {
+  var asli = PAGES.beranda.render;
+  PAGES.beranda.render = async function (v, a) {
+    await asli(v, a);
+    var g = v.querySelector('.grid');
+    if (!g) return;
+    [['hppmenu', '💰', 'HPP & Food Cost'], ['pengaturan', '🛠️', 'Pengaturan']].forEach(function (x) {
+      var e = document.createElement('div');
+      e.className = 'tile';
+      e.setAttribute('onclick', "go('" + x[0] + "')");
+      e.innerHTML = '<i>' + x[1] + '</i>' + x[2];
+      g.appendChild(e);
+    });
+  };
+})();
+</script>
+<script>
+/* ===== LAPISAN PWA: koneksi ke Apps Script lewat internet (fetch + token), instalasi, dan mode offline ===== */
+(function () {
+  var KEY = 'chefplan_koneksi';
+  function cfg() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function simpan(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { } }
+  function kirim(c, action, payload) {
+    return fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.token, action: action, payload: payload || {} }) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (r) { return r; }, function () {
+        throw new Error(navigator.onLine ? 'Tidak bisa terhubung ke database. Periksa URL Web App dan akses "Siapa saja".' : 'Tidak ada internet. Periksa sinyal HP Anda.');
+      });
+  }
+  window.call = function (action, payload) {
+    var c = cfg();
+    if (!c) { setTimeout(bukaKoneksi, 50); return Promise.reject(new Error('Hubungkan aplikasi ke database terlebih dulu.')); }
+    return kirim(c, action, payload).then(function (r) {
+      if (r && r.ok) return r.data;
+      if (r && /Token/i.test(r.error || '')) setTimeout(function () { bukaKoneksi('Token ditolak server. Periksa lagi.'); }, 50);
+      throw new Error(r ? r.error : 'Tidak ada respons dari server.');
+    });
+  };
+  window.bukaKoneksi = function (pesan) {
+    var c = cfg() || {};
+    openSheet('<h3>Hubungkan ke Database</h3>' + (pesan ? '<p style="color:var(--bad)">' + esc(pesan) + '</p>' : '') +
+      '<p style="font-size:13px;color:var(--mut)">Isi sekali saja. Data tetap tersimpan di Google Sheets Anda.</p>' +
+      fld('k_url', 'URL Web App Apps Script (berakhiran /exec)', c.url || '', 'url', 'placeholder="https://script.google.com/macros/s/.../exec"') +
+      fld('k_tok', 'Token API (dari fungsi buatTokenApi)', c.token || '') +
+      '<button class="btn" id="kSave">Uji dan Simpan</button><div id="kInfo" style="margin-top:8px;font-size:13px"></div>');
+    $('#kSave').onclick = function () {
+      var baru = { url: gv('k_url').trim(), token: gv('k_tok').trim() };
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(baru.url)) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">URL harus diawali https://script.google.com/macros/s/ dan berakhiran /exec</span>'; return; }
+      if (baru.token.length < 10) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">Token belum diisi dengan benar.</span>'; return; }
+      $('#kInfo').textContent = 'Menguji koneksi...';
+      kirim(baru, 'getDashboard', {}).then(function (r) {
+        if (r && r.ok) { simpan(baru); closeSheet(); toast('Terhubung ke database ✅', 'ok'); S.stack = []; go(S.cur && S.cur !== 'pengaturan' ? S.cur : 'beranda', null, true); }
+        else $('#kInfo').innerHTML = '<span style="color:var(--bad)">' + esc(r && r.error ? r.error : 'Gagal') + '</span>';
+      }, function (e) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">' + esc(e.message) + '</span>'; });
+    };
+  };
+  /* Pengaturan: kartu koneksi */
+  var asliSet = PAGES.pengaturan.render;
+  PAGES.pengaturan.render = async function (v) {
+    if (!cfg()) { v.innerHTML = '<div class="card"><h3>Koneksi Database</h3><p>Aplikasi belum terhubung ke database.</p><button class="btn" onclick="bukaKoneksi()">Hubungkan Sekarang</button></div>'; return; }
+    await asliSet(v);
+    v.insertAdjacentHTML('afterbegin', '<div class="card"><h3>Koneksi Database</h3><p style="font-size:13px;color:var(--mut);word-break:break-all">Terhubung ke: ' + esc(cfg().url.slice(0, 60)) + '…</p><button class="btn alt" onclick="bukaKoneksi()">Ubah Koneksi</button></div>');
+  };
+  /* Tombol instal ke HP */
+  var tunda = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); tunda = e;
+    if (!$('#btnInstal')) {
+      var b = document.createElement('button'); b.id = 'btnInstal'; b.className = 'btn alt'; b.style.maxWidth = '320px'; b.textContent = '📲 Instal ke HP';
+      b.onclick = function () { tunda.prompt(); tunda.userChoice.then(function () { b.remove(); tunda = null; }); };
+      $('#btnSet').insertAdjacentElement('afterend', b);
+    }
+  });
+  window.addEventListener('appinstalled', function () { var b = $('#btnInstal'); if (b) b.remove(); toast('ChefPlan Pro terpasang di HP ✅', 'ok'); });
+  window.addEventListener('offline', function () { toast('Koneksi internet terputus.', 'err'); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  if (!cfg()) $('#btnMulai').addEventListener('click', function () { setTimeout(function () { if (!cfg()) bukaKoneksi(); }, 300); });
+})();
+</script>
+</body>
+</html>
