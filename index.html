@@ -153,6 +153,7 @@ details>summary{cursor:pointer;font-weight:700;color:var(--royal);padding:2px 0}
 .sp{width:42px;height:42px;border:5px solid var(--silver);border-top-color:var(--royal);border-radius:50%;animation:r 1s linear infinite;margin-bottom:10px}@keyframes r{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--slate);color:#fff;padding:12px 14px;border-radius:12px;display:none;z-index:70;font-size:14px;box-shadow:0 8px 22px rgba(36,54,80,.3)}#toast.err{background:var(--bad)}#toast.ok{background:var(--ok)}
 .ttl{flex:1;min-width:0}.ttl h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#demoBar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--gold,#FDB813);color:var(--slate,#243650);padding:6px 12px;font-size:12px;line-height:1.3}#demoBar button{background:var(--slate,#243650);color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;min-height:0;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1861,9 +1862,193 @@ async function detailHPP(id) {
         throw new Error(navigator.onLine ? 'Tidak bisa terhubung ke database. Periksa URL Web App dan akses "Siapa saja".' : 'Tidak ada internet. Periksa sinyal HP Anda.');
       });
   }
+  /* ===== MODE LIHAT (DEMO): data contoh bawaan, TIDAK terhubung ke database mana pun dan tidak bisa diubah ===== */
+  var DEMO = (function () {
+    var HR = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    var D0 = Date.UTC(2026, 10, 2), PORSI = 75, BUF = 3, OH = 20, TFC = 35;
+    /* bahan: [id, nama, kategori, satuan dasar, harga contoh] */
+    var BH = [['B1', 'Beras', 'Bahan Pokok', 'kg', 14000], ['B2', 'Ayam potong', 'Daging & Unggas', 'kg', 38000], ['B3', 'Ikan tongkol', 'Ikan & Seafood', 'kg', 32000],
+      ['B4', 'Cumi', 'Ikan & Seafood', 'kg', 65000], ['B5', 'Telur ayam', 'Telur', 'butir', 2300], ['B6', 'Tempe', 'Tahu & Tempe', 'kg', 16000],
+      ['B7', 'Tahu', 'Tahu & Tempe', 'kg', 12000], ['B8', 'Sayur hijau', 'Sayuran', 'kg', 12000], ['B9', 'Bawang putih', 'Bumbu & Rempah', 'kg', 32000],
+      ['B10', 'Bawang merah', 'Bumbu & Rempah', 'kg', 36000], ['B11', 'Cabai merah', 'Bumbu & Rempah', 'kg', 45000], ['B12', 'Minyak goreng', 'Bahan Pokok', 'l', 18000],
+      ['B13', 'Tepung terigu', 'Bahan Pokok', 'kg', 11000], ['B14', 'Udang', 'Ikan & Seafood', 'kg', 80000], ['B15', 'Kentang', 'Sayuran', 'kg', 16000],
+      ['B16', 'Mi kuning', 'Bahan Pokok', 'kg', 18000], ['B17', 'Daging sapi', 'Daging & Unggas', 'kg', 125000], ['B18', 'Bebek', 'Daging & Unggas', 'kg', 62000]];
+    var BHI = {}; BH.forEach(function (b) { BHI[b[0]] = { ID_Bahan: b[0], Nama: b[1], Kategori: b[2], Satuan_Dasar: b[3], Harga_Satuan: b[4], Aktif: true, Supplier: '' }; });
+    /* resep per jenis: [id bahan, jumlah per porsi (g/ml/butir), satuan, edible yield %] */
+    var RC = {
+      Nasi: [['B1', 150, 'g', 100]],
+      Ayam: [['B2', 100, 'g', 90], ['B9', 6, 'g', 90], ['B12', 15, 'ml', 100]],
+      Ikan: [['B3', 110, 'g', 85], ['B11', 10, 'g', 90], ['B10', 8, 'g', 90]],
+      Cumi: [['B4', 70, 'g', 80], ['B11', 8, 'g', 90], ['B12', 12, 'ml', 100]],
+      Udang: [['B14', 60, 'g', 80], ['B9', 5, 'g', 90], ['B12', 12, 'ml', 100]],
+      Bebek: [['B18', 100, 'g', 85], ['B11', 10, 'g', 90], ['B12', 15, 'ml', 100]],
+      Daging: [['B17', 80, 'g', 95], ['B10', 8, 'g', 90], ['B12', 12, 'ml', 100]],
+      Telur: [['B5', 1, 'butir', 100], ['B11', 8, 'g', 90], ['B12', 10, 'ml', 100]],
+      Sayur: [['B8', 60, 'g', 80], ['B9', 4, 'g', 90], ['B12', 8, 'ml', 100]],
+      Pendamping: [['B6', 50, 'g', 100], ['B13', 15, 'g', 100], ['B12', 12, 'ml', 100]],
+      Rebusan: [['B15', 100, 'g', 85]],
+      Mie: [['B16', 100, 'g', 100], ['B10', 5, 'g', 90], ['B12', 10, 'ml', 100]],
+      Snack: [['B13', 40, 'g', 100], ['B12', 10, 'ml', 100]]
+    };
+    var CAT = {}, MENU = [], seq = 0;
+    function mk(nama, jenis, prot, peran, kel) {
+      if (CAT[nama]) return CAT[nama];
+      var m = { ID_Masakan: 'M' + (++seq), Nama: nama, Kategori_Protein: prot, Jenis_Hidangan: peran === 'P' ? 'Lauk Protein' : peran === 'V' ? 'Sayuran' : peran === 'D' ? 'Pendamping' : peran === 'R' ? 'Rebusan' : peran === 'N' ? 'Snack' : 'Karbohidrat',
+        Metode_Masak: '', Aktif: true, _jenis: jenis, _peran: peran, _kel: kel || '' };
+      CAT[nama] = m; MENU.push(m); return m;
+    }
+    function gen(base, styles, jenis, prot, peran, kel) { return styles.map(function (s) { return mk(base ? base + ' ' + s : s, jenis, prot, peran, kel); }); }
+    var AYAM = gen('Ayam', ['Goreng Kremes', 'Bakar Madu', 'Woku Belanga', 'Lada Hitam', 'Saus Mentega', 'Kecap Pedas', 'Balado', 'Rica-Rica', 'Asam Manis', 'Goreng Serundeng', 'Opor', 'Teriyaki', 'Geprek', 'Bumbu Kuning'], 'Ayam', 'Ayam', 'P', 'ayam');
+    var IKAN = gen('Ikan', ['Bakar Bumbu Kuning', 'Asam Pedas', 'Goreng Sambal Matah', 'Saus Tauco', 'Balado', 'Woku', 'Pesmol', 'Saus Padang', 'Cabai Hijau', 'Tim Jahe', 'Goreng Tepung', 'Asam Manis', 'Kuah Kuning', 'Bakar Rica'], 'Ikan', 'Ikan', 'P', 'ikan');
+    var LAIN = [['Telur Balado', 'Telur', 'Telur'], ['Cumi Saus Tiram', 'Cumi', 'Seafood'], ['Udang Asam Manis', 'Udang', 'Seafood'], ['Bebek Goreng Sambal Ijo', 'Bebek', 'Bebek'], ['Telur Bumbu Bali', 'Telur', 'Telur'],
+      ['Cumi Goreng Tepung', 'Cumi', 'Seafood'], ['Udang Saus Padang', 'Udang', 'Seafood'], ['Telur Ceplok Kecap', 'Telur', 'Telur'], ['Cumi Asam Pedas', 'Cumi', 'Seafood'], ['Udang Goreng Mentega', 'Udang', 'Seafood'],
+      ['Bebek Bakar Madu', 'Bebek', 'Bebek'], ['Telur Semur', 'Telur', 'Telur'], ['Cumi Hitam', 'Cumi', 'Seafood'], ['Udang Balado', 'Udang', 'Seafood']].map(function (x) { return mk(x[0], x[1], x[2], 'P', 'lain'); });
+    var DAGING = ['Daging Sapi Lada Hitam', 'Rawon Daging', 'Semur Daging', 'Rendang Sapi', 'Daging Cabai Hijau'].map(function (n) { return mk(n, 'Daging', 'Daging Sapi', 'P', 'lain'); });
+    var SAYUR = gen('', ['Tumis Kangkung', 'Capcay Kuah', 'Sayur Asem', 'Oseng Buncis Wortel', 'Tumis Bayam Bawang', 'Sayur Lodeh', 'Tumis Sawi Putih', 'Sup Sayur Bening', 'Tumis Labu Siam', 'Oseng Pakcoy', 'Tumis Kacang Panjang', 'Sayur Bening Bayam', 'Gado-Gado Siram', 'Tumis Toge Tahu'], 'Sayur', 'Non-Protein', 'V');
+    var PEND = gen('', ['Tempe Orek', 'Tahu Goreng Crispy', 'Perkedel Kentang', 'Bakwan Sayur', 'Bakwan Jagung', 'Bihun Goreng', 'Mie Goreng', 'Tempe Mendoan', 'Tahu Isi', 'Perkedel Jagung', 'Tahu Bumbu Kuning', 'Tempe Goreng Tepung', 'Bakwan Kol', 'Kering Tempe'], 'Pendamping', 'Non-Protein', 'D');
+    var SAR_L = [['Ayam Suwir Kecap', 'Ayam', 'Ayam'], ['Telur Dadar Sayur', 'Telur', 'Telur'], ['Ayam Goreng Bumbu Kuning', 'Ayam', 'Ayam'], ['Telur Balado Mini', 'Telur', 'Telur'], ['Ayam Rica Suwir', 'Ayam', 'Ayam'], ['Telur Ceplok Bumbu', 'Telur', 'Telur'],
+      ['Ayam Kecap Manis', 'Ayam', 'Ayam'], ['Telur Orak-Arik', 'Telur', 'Telur'], ['Ayam Serundeng', 'Ayam', 'Ayam'], ['Telur Bumbu Rujak', 'Telur', 'Telur'], ['Ayam Goreng Lengkuas', 'Ayam', 'Ayam'], ['Telur Semur Mini', 'Telur', 'Telur'],
+      ['Ayam Tim Jamur', 'Ayam', 'Ayam'], ['Telur Pindang', 'Telur', 'Telur']].map(function (x) { return mk(x[0], x[1], x[2], 'P', 'sarapan'); });
+    var SAR_S = gen('', ['Pecel Sayur', 'Tumis Tauge Tahu', 'Urap Sayuran', 'Oseng Labu Siam', 'Gudangan', 'Karedok', 'Tumis Kangkung Sedikit Minyak', 'Sayur Bening Labu', 'Pecel Madiun', 'Lalapan Sambal Terasi', 'Tumis Buncis Tempe', 'Urap Kacang Panjang', 'Rebus Sayur Sambal', 'Tumis Sawi Hijau'], 'Sayur', 'Non-Protein', 'V');
+    var REB = gen('', ['Kentang Rebus', 'Pisang Rebus', 'Ubi Jalar Rebus', 'Singkong Rebus', 'Wortel Rebus', 'Labu Siam Rebus', 'Jagung Manis Rebus', 'Labu Kuning Rebus'], 'Rebusan', 'Non-Protein', 'R');
+    var SNK = gen('', ['Pisang Goreng', 'Risoles Sayur', 'Kue Lapis', 'Lemper Ayam', 'Bolu Kukus', 'Onde-Onde', 'Pastel Isi', 'Klepon'], 'Snack', 'Non-Protein', 'N');
+    var NASI = mk('Nasi Putih', 'Nasi', 'Non-Protein', 'F'), NKUN = mk('Nasi Kuning', 'Nasi', 'Non-Protein', 'F'), MIEG = mk('Mie Goreng Sarapan', 'Mie', 'Non-Protein', 'F'),
+      BUBUR = mk('Bubur Ayam Komplit', 'Ayam', 'Ayam', 'F'), AYSER = mk('Ayam Goreng Serundeng Minggu', 'Ayam', 'Ayam', 'P', 'sarapan');
+    MENU.forEach(function (m) { m._jenis = m._jenis === 'Seafood' ? 'Cumi' : m._jenis; if (!RC[m._jenis]) m._jenis = 'Pendamping'; });
+    function resep(m) { return RC[m._jenis].map(function (r, i) { var b = BHI[r[0]]; return { ID_Detail: m.ID_Masakan + '-' + i, ID_Bahan: r[0], Nama: b.Nama, Qty_Per_Porsi: r[1], Satuan: r[2], Edible_Yield_Persen: r[3] }; }); }
+    function basePerPorsi(r) { var b = BHI[r.ID_Bahan]; var q = r.Qty_Per_Porsi; if (b.Satuan_Dasar === 'kg' || b.Satuan_Dasar === 'l') q = q / 1000; return q / (r.Edible_Yield_Persen / 100); }
+    function biayaMenu(m) { var t = 0; resep(m).forEach(function (r) { t += basePerPorsi(r) * BHI[r.ID_Bahan].Harga_Satuan; }); return t; }
+    function iso(k) { var d = new Date(D0 + k * 864e5); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+    var DAGING_HARI = { 0: 1, 3: 1, 8: 1, 12: 1, 16: 1, 18: 1, 22: 1, 26: 1, 28: 1 };   // indeks hari (0 = 2 Nov): W1 Sen & Kam, W2 Sel & Sab, W3 Rab & Jum, W4 Sel & Sab, W5 Sen
+    var seqR = 0, HARI = [];
+    function it(m, slot) { return { ID_Rotasi: 'R' + (++seqR), Slot: slot, ID_Masakan: m.ID_Masakan, Nama: m.Nama, Terkunci: false, PIC: '', Gaya: '', Kelompok: m._kel }; }
+    for (var k = 0; k < 30; k++) {
+      var dow = k % 7, mg = dow === 6, jm = dow === 4;
+      var sar = [];
+      if (mg) sar = [it(NKUN, 'F0'), it(MIEG, 'F1'), it(AYSER, 'P0'), it(REB[(2 * k) % 8], 'R0'), it(REB[(2 * k + 1) % 8], 'R1'), it(REB[(2 * k + 2) % 8], 'R2')];
+      else if (jm) sar = [it(BUBUR, 'F0'), it(SAR_S[k % 14], 'V0'), it(REB[(2 * k) % 8], 'R0'), it(REB[(2 * k + 1) % 8], 'R1')];
+      else sar = [it(NASI, 'F0'), it(SAR_L[k % 14], 'P0'), it(SAR_S[k % 14], 'V0'), it(REB[(2 * k) % 8], 'R0'), it(REB[(2 * k + 1) % 8], 'R1')];
+      var lain = function (idx) { return DAGING_HARI[k] && idx === 0 ? DAGING[Math.floor(k / 3) % 5] : LAIN[(idx === 0 ? k : k + 7) % 14]; };
+      var siang = [it(NASI, 'F0'), it(AYAM[k % 14], 'P0'), it(IKAN[k % 14], 'P1'), it(lain(0), 'P2'), it(SAYUR[k % 14], 'V0'), it(PEND[k % 14], 'D0')];
+      var malam = [it(NASI, 'F0'), it(AYAM[(k + 7) % 14], 'P0'), it(IKAN[(k + 7) % 14], 'P1'), it(lain(1), 'P2'), it(SAYUR[(k + 7) % 14], 'V0'), it(PEND[(k + 7) % 14], 'D0')];
+      var snk = (dow === 1 || dow === 5) ? [it(SNK[k % 8], 'N0')] : [];
+      HARI.push({ Tanggal: iso(k), Hari: HR[dow], Minggu: mg, Status: 'VALID', 'Sarapan': sar, 'Makan Siang': siang, 'Makan Malam': malam, 'Snack Box': snk });
+    }
+    var CYC = { ID_Siklus: 'S1', Nama: 'Rotasi Menu November (Contoh)', Tgl_Mulai: iso(0), Durasi_Hari: 30, Porsi: PORSI, Buffer_Persen: BUF, Jarak_Ulang: 7, Status: 'Aktif', Dibuat: 1 };
+    var ATURAN = [{ nama: 'Jarak pengulangan menu', ok: true, jumlah: 0 }, { nama: 'Ayam dan ikan tampil setiap lunch & dinner', ok: true, jumlah: 0 }, { nama: 'Jadwal daging sesuai aturan', ok: true, jumlah: 0 },
+      { nama: 'Aturan sarapan & hari Minggu', ok: true, jumlah: 0 }, { nama: 'Tidak ada menu kembar dalam sehari', ok: true, jumlah: 0 }];
+    var TIM = ['Koki 1', 'Koki 2', 'Koki 3', 'Koki 4'];
+    var SET = { app_name: 'ChefPlan Pro', company_name: 'Contoh Catering (Demo)', min_repeat_days: 7, cycle_days: 30, buffer_percent: 3, default_portions: 75, protein_breakfast: 1, protein_lunch: 3, protein_dinner: 3, sunday_breakfast_fixed: 'Nasi Kuning|Mie Goreng', sunday_breakfast_protein: 1 };
+    var byId = {}; MENU.forEach(function (m) { byId[m.ID_Masakan] = m; });
+    function pub(m) { return { ID_Masakan: m.ID_Masakan, Nama: m.Nama, Kategori_Protein: m.Kategori_Protein, Jenis_Hidangan: m.Jenis_Hidangan, Metode_Masak: m.Metode_Masak, Aktif: true, nBahan: RC[m._jenis].length }; }
+    function rp0(n) { return Math.round(n); }
+    function hit(m) {
+      var bahan = biayaMenu(m), oh = bahan * OH / 100, jual = Math.ceil(bahan / (TFC / 100) / 500) * 500;
+      return { bahan: rp0(bahan), overhead: rp0(oh), hpp: rp0(bahan + oh), hargaJual: jual, margin: rp0(jual - bahan - oh) };
+    }
+    function fmtJ(q, u) { if (u === 'g') return q >= 1000 ? { Jumlah: Math.round(q) / 1000, Satuan: 'kg' } : { Jumlah: Math.round(q), Satuan: 'g' }; if (u === 'ml') return q >= 1000 ? { Jumlah: Math.round(q) / 1000, Satuan: 'l' } : { Jumlah: Math.round(q), Satuan: 'ml' }; return { Jumlah: Math.round(q), Satuan: u }; }
+    var FN = {
+      getDashboard: function () {
+        var pk = {}; MENU.forEach(function (m) { var k = m.Kategori_Protein === 'Non-Protein' ? 'Non-Protein' : m.Kategori_Protein; pk[k] = (pk[k] || 0) + 1; });
+        return { siklusAktif: CYC, hariTersusun: 30, statusValidasi: 'VALID', jumlahMenuAktif: MENU.length, jumlahBahan: BH.length, kosong: false,
+          perKategori: Object.keys(pk).filter(function (k) { return k !== 'Non-Protein'; }).map(function (k) { return { nama: k, jumlah: pk[k] }; }) };
+      },
+      getSettings: function () { return SET; },
+      listCycles: function () { return [CYC]; },
+      getCycle: function () { return { siklus: CYC, hari: HARI, tim: TIM, validasi: [] }; },
+      validateCycle: function () { return { status: 'VALID', items: [], aturan: ATURAN }; },
+      kandidatMenu: function () {
+        var o = function (m) { return { ID_Masakan: m.ID_Masakan, Nama: m.Nama, Gaya: '', Kelompok: m._kel, Kategori: m.Kategori_Protein }; };
+        return { tim: TIM, lauk: MENU.filter(function (m) { return m._peran === 'P'; }).map(o), sayur: SAYUR.concat(SAR_S).map(o), pendamping: PEND.map(o), rebusan: REB.map(o), karbo: [NASI, NKUN].map(o), snack: SNK.map(o) };
+      },
+      listMenu: function (p) { return MENU.filter(function (m) { return m._peran !== 'F'; }).map(pub); },
+      listResepMenu: function () { return MENU.map(function (m) { var x = pub(m); x.Jenis = m.Jenis_Hidangan; x.Kategori = m.Kategori_Protein; return x; }); },
+      listBahan: function () { return BH.map(function (b) { return BHI[b[0]]; }); },
+      listRiwayatHarga: function () { return []; },
+      getResepMenu: function (p) { var m = byId[p.ID_Masakan]; return { ID_Masakan: m.ID_Masakan, Nama: m.Nama, porsiDefault: PORSI, bahan: resep(m) }; },
+      getHPPMenu: function (p) {
+        var m = byId[p.ID_Masakan];
+        return { ID_Masakan: m.ID_Masakan, Nama: m.Nama, Kategori_Protein: m.Kategori_Protein, Jenis_Hidangan: m.Jenis_Hidangan, peringatan: [], porsiDefault: PORSI, pengaturan: { overheadPersen: OH, targetFcPersen: TFC }, hitung: hit(m),
+          bahan: resep(m).map(function (r) { var b = BHI[r.ID_Bahan], bp = basePerPorsi(r); return { Nama: r.Nama, Qty_Per_Porsi: r.Qty_Per_Porsi, Satuan: r.Satuan, Edible_Yield_Persen: r.Edible_Yield_Persen, BeliPerPorsi: Math.round(bp * 10000) / 10000, Satuan_Dasar: b.Satuan_Dasar, Harga_Satuan: b.Harga_Satuan, Biaya: rp0(bp * b.Harga_Satuan) }; }) };
+      },
+      listHPP: function () {
+        return { ringkasan: { aktif: MENU.length, adaResep: MENU.length, hargaLengkap: MENU.length }, pengaturan: { overheadPersen: OH, targetFcPersen: TFC },
+          menu: MENU.map(function (m) { var h = hit(m); return { ID_Masakan: m.ID_Masakan, Nama: m.Nama, Kategori_Protein: m.Kategori_Protein, Jenis_Hidangan: m.Jenis_Hidangan, nBahan: RC[m._jenis].length, adaResep: true, hargaLengkap: true, bahan: h.bahan, overhead: h.overhead, hpp: h.hpp, hargaJual: h.hargaJual, margin: h.margin }; }) };
+      },
+      rencanaBahan: function (p) {
+        var sel;
+        if (p.dari) sel = HARI.filter(function (h) { return h.Tanggal >= p.dari && h.Tanggal <= (p.sampai || p.dari); });
+        else { var mg = (p.minggu || 1) - 1; sel = HARI.slice(mg * 7, mg * 7 + 7); }
+        if (!sel.length) sel = HARI.slice(0, 7);
+        var tot = {};
+        var hari = sel.map(function (h) {
+          return { Tanggal: h.Tanggal, Hari: h.Hari, sesi: ['Sarapan', 'Makan Siang', 'Makan Malam'].map(function (s) {
+            return { nama: s, menu: h[s].map(function (x) {
+              var m = byId[x.ID_Masakan];
+              return { Nama: m.Nama, PIC: '', adaResep: true, bahan: resep(m).map(function (r) {
+                var jm = r.Qty_Per_Porsi * PORSI * (1 + BUF / 100), b = BHI[r.ID_Bahan];
+                var t = tot[r.Nama] || (tot[r.Nama] = { k: b.Kategori, u: r.Satuan, j: 0 }); t.j += jm;
+                return { Nama: r.Nama, PerPorsi: r.Qty_Per_Porsi + ' ' + r.Satuan, Total: fmtJ(jm, r.Satuan) };
+              }) };
+            }) };
+          }) };
+        });
+        var g = {};
+        Object.keys(tot).forEach(function (n) { var t = tot[n]; var j = (t.u === 'g' || t.u === 'ml') ? t.j / 1000 : t.j; var u = t.u === 'g' ? 'kg' : t.u === 'ml' ? 'liter' : t.u; (g[t.k] = g[t.k] || []).push({ Nama: n, Jumlah: Math.round(j * 10) / 10, Satuan: u }); });
+        return { siklus: CYC, dari: sel[0].Tanggal, sampai: sel[sel.length - 1].Tanggal, porsi: PORSI, bufferPersen: BUF, tanpaGramasi: [], hari: hari,
+          rekap: Object.keys(g).map(function (k) { return { kategori: k, bahan: g[k] }; }) };
+      },
+      getFoodCost: function () {
+        var perMeal = { 'Sarapan': [0, 0], 'Makan Siang': [0, 0], 'Makan Malam': [0, 0], 'Snack Box': [0, 0] }, kat = {}, top = {}, mn = {}, hr = [], total = 0, faktor = PORSI * (1 + BUF / 100);
+        HARI.forEach(function (h) {
+          var row = { Tanggal: h.Tanggal, Hari: h.Hari, perPorsi: 0, totalHari: 0, 'Sarapan': null, 'Makan Siang': null, 'Makan Malam': null, 'Snack Box': null };
+          Object.keys(perMeal).forEach(function (s) {
+            if (!h[s].length) return; var c = 0;
+            h[s].forEach(function (x) {
+              var m = byId[x.ID_Masakan]; c += biayaMenu(m); var e = mn[m.ID_Masakan] || (mn[m.ID_Masakan] = { ID_Masakan: m.ID_Masakan, Nama: m.Nama, kali: 0, biayaPerPorsi: rp0(biayaMenu(m)), adaResep: true, hargaLengkap: true }); e.kali++;
+              resep(m).forEach(function (r) { var b = BHI[r.ID_Bahan], bp = basePerPorsi(r); kat[b.Kategori] = (kat[b.Kategori] || 0) + bp * b.Harga_Satuan * faktor; var t = top[r.ID_Bahan] || (top[r.ID_Bahan] = { Nama: b.Nama, Kategori: b.Kategori, Satuan_Dasar: b.Satuan_Dasar, qty: 0, Harga_Satuan: b.Harga_Satuan, biaya: 0 }); t.qty += bp * faktor; t.biaya += bp * b.Harga_Satuan * faktor; });
+            });
+            perMeal[s][0] += c; perMeal[s][1]++; row[s] = rp0(c); row.perPorsi += c;
+          });
+          row.perPorsi = rp0(row.perPorsi); row.totalHari = rp0(row.perPorsi * faktor); total += row.totalHari; hr.push(row);
+        });
+        var katL = Object.keys(kat).map(function (k) { return { kategori: k, biaya: rp0(kat[k]), persen: Math.round(kat[k] / total * 1000) / 10 }; }).sort(function (a, b) { return b.biaya - a.biaya; });
+        var topL = Object.keys(top).map(function (k) { var t = top[k]; t.qty = Math.round(t.qty * 100) / 100; t.biaya = rp0(t.biaya); return t; }).sort(function (a, b) { return b.biaya - a.biaya; }).slice(0, 8);
+        var menuL = Object.keys(mn).map(function (k) { return mn[k]; }).sort(function (a, b) { return b.kali - a.kali || b.biayaPerPorsi - a.biayaPerPorsi; }).slice(0, 15);
+        var rata = hr.reduce(function (s, r) { return s + r.perPorsi; }, 0) / hr.length;
+        return { siklus: CYC, porsi: PORSI, bufferPersen: BUF, hariAktif: 30, totalBiaya: total, rataPerOrangHari: rp0(rata), bahanTotal: BH.length, bahanBerharga: BH.length, tanpaHarga: [],
+          perMeal: Object.keys(perMeal).map(function (s) { return { nama: s, rata: perMeal[s][1] ? rp0(perMeal[s][0] / perMeal[s][1]) : 0, hari: perMeal[s][1] }; }),
+          kategori: katL, topBahan: topL, menu: menuL, hari: hr, budget: { porsiHari: 0, siklus: 0 },
+          hpp: { overheadPersen: OH, targetFcPersen: TFC, hppTotal: rp0(total * (1 + OH / 100)), hppPerOrangHari: rp0(rata * (1 + OH / 100)) } };
+      }
+    };
+    return { fn: FN };
+  })();
+  var DEMO_TULIS = ['saveSettings', 'saveMenu', 'toggleMenu', 'hapusMenu', 'saveBahan', 'saveResepDetail', 'deleteResepDetail', 'generateRotation', 'saveDraft', 'setCycleStatus', 'editSlot', 'toggleLockSlot', 'setPic', 'hapusSiklus', 'saveHargaBahan', 'saveBudget', 'saveHPPSetting'];
+  var DEMO_EKSPOR = ['exportRencanaBahan', 'exportFile', 'exportFoodCost', 'exportHPPMenu'];
+  function demoCall(action, payload) {
+    return new Promise(function (res, rej) {
+      setTimeout(function () {
+        if (DEMO_TULIS.indexOf(action) >= 0) return rej(new Error('Mode lihat saja: data contoh tidak dapat diubah.'));
+        if (DEMO_EKSPOR.indexOf(action) >= 0) return rej(new Error('Mode lihat saja: ekspor tersedia di versi pemilik.'));
+        var f = DEMO.fn[action];
+        if (!f) return rej(new Error('Fitur ini tidak tersedia di mode lihat.'));
+        try { res(JSON.parse(JSON.stringify(f(payload || {})))); } catch (e) { rej(new Error('Mode lihat: data contoh gagal dimuat.')); }
+      }, 120);
+    });
+  }
+  function barDemo() {
+    var b = document.getElementById('demoBar');
+    if (cfg()) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('div'); b.id = 'demoBar';
+    b.innerHTML = '<span>👁️ <b>Mode Lihat</b> · data contoh</span><button type="button" id="demoOwner">Masuk Pemilik</button>';
+    var h = document.querySelector('#app header'); if (h) h.insertAdjacentElement('afterend', b);
+    document.getElementById('demoOwner').onclick = function () { bukaKoneksi(); };
+  }
   window.call = function (action, payload) {
     var c = cfg();
-    if (!c) { setTimeout(bukaKoneksi, 50); return Promise.reject(new Error('Hubungkan aplikasi ke database terlebih dulu.')); }
+    if (!c) return demoCall(action, payload);
     return kirim(c, action, payload).then(function (r) {
       if (r && r.ok) return r.data;
       if (r && /Token/i.test(r.error || '')) setTimeout(function () { bukaKoneksi('Token ditolak server. Periksa lagi.'); }, 50);
@@ -1883,7 +2068,7 @@ async function detailHPP(id) {
       if (baru.token.length < 10) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">Token belum diisi dengan benar.</span>'; return; }
       $('#kInfo').textContent = 'Menguji koneksi...';
       kirim(baru, 'getDashboard', {}).then(function (r) {
-        if (r && r.ok) { simpan(baru); closeSheet(); toast('Terhubung ke database ✅', 'ok'); S.stack = []; go(S.cur && S.cur !== 'pengaturan' ? S.cur : 'beranda', null, true); }
+        if (r && r.ok) { simpan(baru); closeSheet(); barDemo(); toast('Terhubung ke database ✅', 'ok'); S.stack = []; go(S.cur && S.cur !== 'pengaturan' ? S.cur : 'beranda', null, true); }
         else $('#kInfo').innerHTML = '<span style="color:var(--bad)">' + esc(r && r.error ? r.error : 'Gagal') + '</span>';
       }, function (e) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">' + esc(e.message) + '</span>'; });
     };
@@ -1891,7 +2076,11 @@ async function detailHPP(id) {
   /* Pengaturan: kartu koneksi */
   var asliSet = PAGES.pengaturan.render;
   PAGES.pengaturan.render = async function (v) {
-    if (!cfg()) { v.innerHTML = '<div class="card"><h3>Koneksi Database</h3><p>Aplikasi belum terhubung ke database.</p><button class="btn" onclick="bukaKoneksi()">Hubungkan Sekarang</button></div>'; return; }
+    if (!cfg()) {
+      await asliSet(v);
+      v.insertAdjacentHTML('afterbegin', '<div class="card"><h3>Mode Lihat (Demo)</h3><p style="font-size:13px;color:var(--mut)">Anda sedang melihat data contoh. Perubahan dan ekspor dinonaktifkan. Pemilik aplikasi dapat masuk untuk memakai data sendiri.</p><button class="btn alt" onclick="bukaKoneksi()">Masuk sebagai Pemilik</button></div>');
+      return;
+    }
     await asliSet(v);
     v.insertAdjacentHTML('afterbegin', '<div class="card"><h3>Koneksi Database</h3><p style="font-size:13px;color:var(--mut);word-break:break-all">Terhubung ke: ' + esc(cfg().url.slice(0, 60)) + '…</p><button class="btn alt" onclick="bukaKoneksi()">Ubah Koneksi</button></div>');
   };
@@ -1908,7 +2097,7 @@ async function detailHPP(id) {
   window.addEventListener('appinstalled', function () { var b = $('#btnInstal'); if (b) b.remove(); toast('ChefPlan Pro terpasang di HP ✅', 'ok'); });
   window.addEventListener('offline', function () { toast('Koneksi internet terputus.', 'err'); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
-  if (!cfg()) $('#btnMulai').addEventListener('click', function () { setTimeout(function () { if (!cfg()) bukaKoneksi(); }, 300); });
+  barDemo();
 })();
 </script>
 </body>
