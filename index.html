@@ -127,6 +127,11 @@ input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;ac
 .b-VALID{background:var(--ok)}.b-PERINGATAN{background:var(--golden);color:var(--slate)}.b-TIDAK{background:var(--bad)}
 .hero .badge{border:0}
 .wrap{overflow-x:auto;border:1px solid var(--silver);border-radius:12px;background:#fff}
+.wrap table.rot td:first-child,.wrap table.rot th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--silver)}
+.wrap table.rot th:first-child{background:var(--royal);z-index:3}
+.wrap table.rot tr:nth-child(even) td:first-child{background:var(--cloud)}
+.wrap table.rot tr.sun td:first-child{background:var(--sun)}
+@media (min-width:900px){main{padding-left:calc((100% - 960px)/2);padding-right:calc((100% - 960px)/2)}nav{justify-content:center}nav button{flex:0 1 150px}}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
 th{background:var(--royal);color:#fff;padding:9px 6px;text-align:left;position:sticky;top:0;font-weight:600}
 td{border-top:1px solid var(--silver);padding:8px 6px;vertical-align:top}
@@ -2008,7 +2013,7 @@ var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt',
 var BLN_F = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 var rp = function (n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); };
 var fmtD = function (t) { var a = String(t).split('-'); return a[2] + ' ' + BLN[+a[1] - 1] + ' ' + a[0]; };
-var S = { cid: null, cycle: null, data: null, menu: null, stack: [], cur: null, mode: 'tabel' };
+var S = { cid: null, cycle: null, data: null, menu: null, stack: [], cur: null, mode: (window.innerWidth < 700 ? 'kartu' : 'tabel') };
 var PAGES = {};
 var TABS = ['beranda', 'rotasi', 'resep', 'bahan', 'lainnya'];
 
@@ -2085,10 +2090,11 @@ PAGES.generator = { title: 'Generator Rotasi', tab: 'rotasi', async render(v) {
     '<label>Nama siklus menu</label><input id="g_nama" maxlength="60" value="' + esc(val('Nama', 'Menu ' + BLN_F[new Date().getMonth()] + ' ' + new Date().getFullYear())) + '">' +
     '<div class="row2"><div><label>Tanggal mulai</label><input id="g_tgl" type="date" value="' + esc(val('Tgl_Mulai', today())) + '"></div><div><label>Durasi (hari)</label><input id="g_dur" type="number" min="1" max="62" value="' + esc(val('Durasi_Hari', st.cycle_days || 30)) + '"></div></div>' +
     '<div class="row2"><div><label>Jumlah porsi</label><input id="g_por" type="number" min="1" value="' + esc(val('Porsi', st.default_portions || 250)) + '"></div><div><label>Buffer produksi (%)</label><input id="g_buf" type="number" min="0" max="50" step="0.5" value="' + esc(val('Buffer_Persen', st.buffer_percent || 3)) + '"></div></div>' +
-    '<label>Jarak minimal pengulangan (hari)</label><input id="g_jar" type="number" min="1" max="30" value="' + esc(val('Jarak_Ulang', st.min_repeat_days || 7)) + '">' +
+    '<label>Jarak minimal pengulangan (hari, paling besar 14)</label><input id="g_jar" type="number" min="1" max="14" value="' + esc(val('Jarak_Ulang', st.min_repeat_days || 7)) + '">' +
     (c ? '<p style="margin:10px 0 0">Status: ' + esc(c.Status) + '</p>' : '') +
     '<button class="btn" data-a="buat">Buat Rotasi Otomatis</button>' +
     '<div class="row2"><button class="btn alt" data-a="validasi">Validasi Rotasi</button><button class="btn alt" data-a="ulang">Generate Ulang</button></div>' +
+    '<button class="btn alt" data-a="persis">Susun Ulang Persis (acak sama)</button>' +
     '<div class="row2"><button class="btn alt" data-a="draf">Simpan Draf</button><button class="btn alt" data-a="kunci">Kunci Menu</button></div>' +
     '<div class="row2"><button class="btn alt" data-a="buka">Buka Kunci Menu</button><button class="btn act" data-a="setuju">Setujui Siklus</button></div></div>' +
     '<div class="card"><h3>Aturan Generator</h3><ul class="list"><li><b>Sarapan:</b> ' + esc(st.protein_breakfast) + ' pilihan protein</li><li><b>Siang:</b> ' + esc(st.protein_lunch) + ' pilihan lauk protein</li><li><b>Malam:</b> ' + esc(st.protein_dinner) + ' pilihan lauk protein</li><li><b>Minggu (sarapan):</b> ' + esc(String(st.sunday_breakfast_fixed || '').split('|').join(' + ')) + ' + ' + esc(st.sunday_breakfast_protein) + ' protein</li><li><b>Jarak ulang:</b> ' + esc(st.min_repeat_days) + ' hari</li></ul></div>';
@@ -2100,7 +2106,7 @@ function gData() {
   return { Nama: $('#g_nama').value.trim(), Tgl_Mulai: $('#g_tgl').value, Durasi_Hari: +$('#g_dur').value, Porsi: +$('#g_por').value, Buffer_Persen: +$('#g_buf').value, Jarak_Ulang: +$('#g_jar').value };
 }
 async function aksiGen(a) {
-  var d = gData(), need = ['validasi', 'ulang', 'kunci', 'buka', 'setuju'];
+  var d = gData(), need = ['validasi', 'ulang', 'persis', 'kunci', 'buka', 'setuju'];
   if (need.indexOf(a) >= 0 && !S.cid) return toast('Buat atau pilih siklus terlebih dahulu.', 'err');
   var r;
   if (a === 'buat') {
@@ -2110,6 +2116,10 @@ async function aksiGen(a) {
   } else if (a === 'ulang') {
     if (!(await confirmBox('Menu yang belum dikunci akan disusun ulang. Pilihan terkunci tetap dipertahankan.'))) return;
     r = await run(function () { return call('generateRotation', Object.assign({ ID_Siklus: S.cid }, d)); }, 'Menyusun ulang...');
+    if (r) hasilGen(r);
+  } else if (a === 'persis') {
+    if (!(await confirmBox('Menyusun ulang dengan pola acak yang sama seperti penyusunan terakhir. Hasilnya sama persis selama database menu tidak berubah. Pilihan terkunci tetap dipertahankan.'))) return;
+    r = await run(function () { return call('generateRotation', Object.assign({ ID_Siklus: S.cid, PakaiSeed: true }, d)); }, 'Menyusun ulang persis...');
     if (r) hasilGen(r);
   } else if (a === 'validasi') {
     r = await run(function () { return call('validateCycle', { ID_Siklus: S.cid }); }, 'Memvalidasi...');
@@ -2526,7 +2536,7 @@ drawRotasi = function (v) {
     '<button class="btn alt sm" id="rVal">Validasi Ulang</button><button class="btn bad sm" id="rDel">Hapus Rotasi</button></div>' +
     '<div class="tabs"><button data-m="tabel" class="' + (S.mode === 'tabel' ? 'on' : '') + '">Tabel</button><button data-m="kartu" class="' + (S.mode === 'kartu' ? 'on' : '') + '">Kartu</button></div>';
   if (S.mode === 'tabel') {
-    h += '<div class="wrap"><table style="min-width:' + (adaSnack ? 980 : 760) + 'px"><thead><tr><th>Tanggal</th><th>Sarapan</th><th>Siang</th><th>Malam</th>' + (adaSnack ? '<th>Snack Box</th>' : '') + '<th></th></tr></thead><tbody>' + hari.map(function (d) {
+    h += '<div class="wrap"><table class="rot" style="min-width:' + (adaSnack ? 980 : 760) + 'px"><thead><tr><th>Tanggal</th><th>Sarapan</th><th>Siang</th><th>Malam</th>' + (adaSnack ? '<th>Snack Box</th>' : '') + '<th></th></tr></thead><tbody>' + hari.map(function (d) {
       return '<tr class="tap' + (d.Minggu ? ' sun' : '') + '" data-t="' + d.Tanggal + '"><td class="d">' + d.Tanggal.slice(8) + '<small>' + esc(d.Hari.slice(0, 3)) + '</small></td><td>' + names(d['Sarapan']) + '</td><td>' + names(d['Makan Siang']) + '</td><td>' + names(d['Makan Malam']) + '</td>' +
         (adaSnack ? '<td>' + (d['Snack Box'].length ? names(d['Snack Box']) : '') + '</td>' : '') + '<td><span class="dot ' + (d.Status === 'TIDAK VALID' ? 'TIDAK' : d.Status) + '"></span></td></tr>';
     }).join('') + '</tbody></table></div>';
