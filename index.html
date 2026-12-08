@@ -2154,7 +2154,11 @@ function showValidasi(v) {
 PAGES.rotasi = { title: 'Hasil Rotasi 30 Hari', async render(v) {
   if (!S.cid) { var cs = await call('listCycles'); if (cs.length) S.cid = cs[0].ID_Siklus; }
   if (!S.cid) { v.innerHTML = empty('Belum ada rotasi', 'Buat dulu di Generator Rotasi.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); return; }
-  S.data = await call('getCycle', { ID_Siklus: S.cid });
+  try { S.data = await call('getCycle', { ID_Siklus: S.cid }); }
+  catch (e) {
+    if (/tidak ditemukan/i.test(String(e && e.message))) { S.cid = null; S.cycle = null; S.data = null; v.innerHTML = empty('Belum ada rotasi', 'Buat dulu di Generator Rotasi.', '<button class="btn" onclick="go(\'generator\')">Buka Generator</button>'); return; }
+    throw e;
+  }
   S.cycle = S.data.siklus;
   drawRotasi(v);
 } };
@@ -3187,7 +3191,7 @@ async function detailHPP(id) {
       if (baru.token.length < 10) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">Token belum diisi dengan benar.</span>'; return; }
       $('#kInfo').textContent = 'Menguji koneksi...';
       kirim(baru, 'getDashboard', {}).then(function (r) {
-        if (r && r.ok) { simpan(baru); closeSheet(); barDemo(); toast('Terhubung ke database ✅', 'ok'); S.stack = []; go(S.cur && S.cur !== 'pengaturan' ? S.cur : 'beranda', null, true); }
+        if (r && r.ok) { simpan(baru); closeSheet(); barDemo(); toast('Terhubung ke database ✅', 'ok'); S.cid = null; S.cycle = null; S.data = null; S.menu = null; S.stack = []; go(S.cur && S.cur !== 'pengaturan' ? S.cur : 'beranda', null, true); }
         else $('#kInfo').innerHTML = '<span style="color:var(--bad)">' + esc(r && r.error ? r.error : 'Gagal') + '</span>';
       }, function (e) { $('#kInfo').innerHTML = '<span style="color:var(--bad)">' + esc(e.message) + '</span>'; });
     };
