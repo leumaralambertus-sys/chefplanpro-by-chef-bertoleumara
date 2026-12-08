@@ -2017,11 +2017,14 @@ var S = { cid: null, cycle: null, data: null, menu: null, stack: [], cur: null, 
 var PAGES = {};
 var TABS = ['beranda', 'rotasi', 'resep', 'bahan', 'lainnya'];
 
+var SPEED = [];
+function catat(a, tot, srv, ok) { SPEED.push({ a: a, t: tot, s: (typeof srv === 'number' ? srv : null), ok: ok !== false }); if (SPEED.length > 80) SPEED.shift(); }
 function call(action, payload) {
+  var t0 = Date.now();
   return new Promise(function (res, rej) {
     if (!window.google || !google.script || !google.script.run) return rej(new Error('Buka aplikasi lewat tautan Web App dari Apps Script.'));
     google.script.run
-      .withSuccessHandler(function (r) { r && r.ok ? res(r.data) : rej(new Error(r ? r.error : 'Tidak ada respons dari server.')); })
+      .withSuccessHandler(function (r) { catat(action, Date.now() - t0, r && r.ms, !!(r && r.ok)); r && r.ok ? res(r.data) : rej(new Error(r ? r.error : 'Tidak ada respons dari server.')); })
       .withFailureHandler(function (e) { rej(new Error((e && e.message) || 'Koneksi gagal. Periksa internet Anda.')); })
       .api(action, payload || {});
   });
@@ -2855,7 +2858,7 @@ PAGES.hargabahan = { title: 'Harga Bahan', tab: 'lainnya', async render(v) {
   PAGES.lainnya.render = async function (v) {
     await asli(v);
     var ref = v.querySelector('[data-k="dbbahan"]'), kartu = v.querySelector('.card');
-    [['hppmenu', '🧮', 'HPP Menu', 'HPP per porsi, harga jual saran, rumus otomatis'], ['foodcost', '💰', 'Food Cost', 'Biaya bahan per porsi, per hari, per siklus, dan budget'], ['hargabahan', '🏷️', 'Harga Bahan', 'Isi harga per kg / liter untuk menghitung food cost']].reverse().forEach(function (x) {
+    [['hppmenu', '🧮', 'HPP Menu', 'HPP per porsi, harga jual saran, rumus otomatis'], ['foodcost', '💰', 'Food Cost', 'Biaya bahan per porsi, per hari, per siklus, dan budget'], ['hargabahan', '🏷️', 'Harga Bahan', 'Isi harga per kg / liter untuk menghitung food cost'], ['aturan', '📐', 'Aturan Rotasi', 'Tim masak, hari daging, rebusan, snack, batas bahan'], ['kecepatan', '⏱️', 'Ukur Kecepatan', 'Cek waktu tunggu database']].reverse().forEach(function (x) {
       var e = document.createElement('div');
       e.className = 'menuitem';
       e.innerHTML = '<i>' + x[1] + '</i><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div>';
@@ -2864,6 +2867,111 @@ PAGES.hargabahan = { title: 'Harga Bahan', tab: 'lainnya', async render(v) {
     });
   };
 })();
+/* ===== Tahap 2: layar Aturan Rotasi + layar Kecepatan ===== */
+var HARI7 = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+function selHari(id, val) {
+  return '<select id="' + id + '">' + HARI7.map(function (h, i) { return '<option value="' + (i + 1) + '"' + (Number(val) === i + 1 ? ' selected' : '') + '>' + h + '</option>'; }).join('') + '</select>';
+}
+function selOpsi(id, val, opsi) {
+  return '<select id="' + id + '">' + opsi.map(function (o) { return '<option value="' + o[0] + '"' + (String(val) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+}
+var NAMA_BAHAN = { ayam: 'Ayam', telur: 'Telur', ikan: 'Ikan', cumi: 'Cumi', udang: 'Udang', bebek: 'Bebek', daging: 'Daging sapi', hati: 'Hati ampela', seafood: 'Seafood', bakso: 'Bakso' };
+
+PAGES.aturan = { title: 'Aturan Rotasi', tab: 'lainnya', async render(v) {
+  var a = await call('getAturan'), n = a.nilai, b = a.bawaan;
+  var jd = n.jadwalDaging.map(function (p, i) {
+    return '<div class="row2" style="display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px"><b>Minggu ' + (i + 1) + '</b>' + selHari('a_jd' + i + 'a', p[0]) + selHari('a_jd' + i + 'b', p[1]) + '</div>';
+  }).join('');
+  var bh = Object.keys(b.maksBahanHari).map(function (k) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="flex:1">' + (NAMA_BAHAN[k] || k) + '</span><input id="a_bh_' + k + '" type="number" min="0" max="6" step="1" value="' + n.maksBahanHari[k] + '" style="width:80px"></div>';
+  }).join('');
+  var bm = Object.keys(b.maksBahanMinggu).map(function (k) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="flex:1">' + (NAMA_BAHAN[k] || k) + '</span><input id="a_bm_' + k + '" type="number" min="1" max="14" step="1" value="' + n.maksBahanMinggu[k] + '" style="width:80px"></div>';
+  }).join('');
+  v.innerHTML =
+    '<div class="card"><h3>Aturan Rotasi</h3><p style="font-size:13px;color:var(--mut)">Ubah aturan di sini tanpa menyentuh kode. Berlaku untuk rotasi yang disusun atau divalidasi <b>setelah</b> disimpan. Rotasi lama tidak berubah sampai Anda menyusun ulang atau memvalidasinya.' +
+    (a.diubah.length ? ' <b style="color:var(--bad)">' + a.diubah.length + ' aturan sudah diubah dari bawaan.</b>' : ' Saat ini semua aturan masih bawaan.') + '</p></div>' +
+    '<div class="card"><h3>Tim masak (penanggung jawab)</h3><p style="font-size:13px;color:var(--mut)">Satu nama per baris, 5 sampai 12 orang. Dipakai untuk membagi PIC tiap menu.</p><textarea id="a_tim" rows="6">' + esc(n.tim.join('\n')) + '</textarea></div>' +
+    '<div class="card"><h3>Hari daging sapi</h3><p style="font-size:13px;color:var(--mut)">Dua hari daging untuk tiap minggu. Minggu ke-5 mengulang minggu ke-1.</p>' + jd +
+    '<label>Sesi daging</label>' + selOpsi('a_ds', n.dagingSesi, [['bergantian', 'Bergantian siang / malam (bawaan)'], ['siang', 'Selalu makan siang'], ['malam', 'Selalu makan malam'], ['keduanya', 'Siang dan malam sekaligus']]) +
+    '<small id="a_dsInfo" style="display:block;margin-top:4px;color:var(--mut)">Pilihan "siang dan malam sekaligus" membuat daging 2 kali sehari, jadi akan muncul peringatan batas bahan per hari kecuali batas daging dinaikkan.</small></div>' +
+    '<div class="card"><h3>Sarapan</h3>' +
+    '<label>Hari menu bersantan</label>' + selOpsi('a_santan', n.hariSantanSarapan, [[1, 'Senin'], [2, 'Selasa'], [3, 'Rabu'], [4, 'Kamis'], [6, 'Sabtu']]) +
+    '<small style="display:block;margin:2px 0 8px;color:var(--mut)">Jumat (paket Bubur Ayam) dan Minggu (Nasi Kuning) memakai paket tetap, jadi tidak bisa dipilih.</small>' +
+    '<label>Jumlah rebusan per sarapan (Senin sampai Sabtu)</label><input id="a_reb" type="number" min="0" max="4" step="1" value="' + n.rebusanPerSarapan + '">' +
+    '<label>Jumlah rebusan hari Minggu</label><input id="a_rebm" type="number" min="0" max="5" step="1" value="' + n.rebusanMinggu + '"></div>' +
+    '<div class="card"><h3>Snack Box</h3><p style="font-size:13px;color:var(--mut)">Dua hari snack box tiap minggu.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + selHari('a_sn0', n.snackHari[0]) + selHari('a_sn1', n.snackHari[1]) + '</div></div>' +
+    '<div class="card"><h3>Variasi antar bulan</h3>' +
+    '<label>Menu dibawa dari bulan lalu (%)</label><input id="a_bawa" type="number" min="0" max="100" step="5" value="' + Math.round(n.bawaBulanLalu * 100) + '">' +
+    '<small style="display:block;margin:2px 0 8px;color:var(--mut)">0 berarti bulan baru dibuat sepenuhnya baru. 100 berarti sama persis dengan bulan lalu.</small>' +
+    '<label>Jarak minimum menu serumpun (hari)</label><input id="a_rump" type="number" min="0" max="7" step="1" value="' + n.jarakRumpun + '"></div>' +
+    '<div class="card"><h3>Batas bahan</h3><details><summary style="cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center">Batas menu per hari dan per minggu (lanjutan)</summary>' +
+    '<p style="font-size:13px;color:var(--mut)">Per hari: paling banyak berapa menu dengan bahan itu dalam sehari. Ayam dan ikan minimal 2 karena keduanya wajib ada di setiap lunch dan dinner.</p>' + bh +
+    '<p style="font-size:13px;color:var(--mut)">Per minggu: paling banyak berapa kali bahan itu muncul dalam seminggu. Angka terlalu kecil membuat peringatan muncul.</p>' + bm + '</details></div>' +
+    '<div class="card"><button class="btn" id="aSave">Simpan Aturan</button><button class="btn alt" id="aReset">Kembalikan ke Bawaan</button></div>';
+
+  function ambil() {
+    var o = {};
+    o.tim = gv('a_tim').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+    o.jadwalDaging = [0, 1, 2, 3].map(function (i) { return [Number(gv('a_jd' + i + 'a')), Number(gv('a_jd' + i + 'b'))]; });
+    o.dagingSesi = gv('a_ds');
+    o.hariSantanSarapan = Number(gv('a_santan'));
+    o.rebusanPerSarapan = Number(gv('a_reb'));
+    o.rebusanMinggu = Number(gv('a_rebm'));
+    o.snackHari = [Number(gv('a_sn0')), Number(gv('a_sn1'))];
+    o.bawaBulanLalu = Number(gv('a_bawa')) / 100;
+    o.jarakRumpun = Number(gv('a_rump'));
+    o.maksBahanHari = {}; Object.keys(b.maksBahanHari).forEach(function (k) { o.maksBahanHari[k] = Number(gv('a_bh_' + k)); });
+    o.maksBahanMinggu = {}; Object.keys(b.maksBahanMinggu).forEach(function (k) { o.maksBahanMinggu[k] = Number(gv('a_bm_' + k)); });
+    return o;
+  }
+  $('#aSave').onclick = async function () {
+    var r = await run(function () { return call('saveAturan', { nilai: ambil() }); }, 'Menyimpan aturan...');
+    if (r) { toast('Aturan tersimpan. Berlaku untuk rotasi berikutnya.', 'ok'); go('aturan', null, true); }
+  };
+  $('#aReset').onclick = async function () {
+    if (!(await confirmBox('Semua aturan kembali ke nilai bawaan. Rotasi yang sudah dibuat tidak berubah. Lanjutkan?'))) return;
+    var r = await run(function () { return call('resetAturan'); }, 'Mengembalikan...');
+    if (r) { toast('Aturan kembali ke bawaan.', 'ok'); go('aturan', null, true); }
+  };
+} };
+
+/* ===== Kecepatan: mengukur waktu tunggu tiap aksi (total, server, jaringan) ===== */
+function median(a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); }
+var UJI_KECEPATAN = [['getDashboard', 'Beranda'], ['listCycles', 'Daftar rotasi'], ['getCycle', 'Buka rotasi'], ['getSettings', 'Pengaturan']];
+PAGES.kecepatan = { title: 'Ukur Kecepatan', tab: 'lainnya', async render(v) {
+  var log = (typeof SPEED !== 'undefined' ? SPEED : []).slice(-12).reverse();
+  v.innerHTML = '<div class="card"><h3>Ukur Kecepatan</h3><p style="font-size:13px;color:var(--mut)">Mengukur berapa lama aplikasi menunggu database. Tekan tombol, tunggu sekitar 20 detik, lalu kirim hasilnya ke saya. Dari angka ini kita putuskan perlu cache atau tidak.</p>' +
+    '<button class="btn" id="kUji">Ukur Sekarang</button><div id="kHasil"></div></div>' +
+    '<div class="card"><h3>Panggilan terakhir</h3>' + (log.length ? '<ul class="list">' + log.map(function (x) { return '<li><b>' + esc(x.a) + '</b> · total ' + x.t + ' ms' + (x.s != null ? ' · server ' + x.s + ' ms' : '') + (x.ok === false ? ' · gagal' : '') + '</li>'; }).join('') + '</ul>' : '<p style="font-size:13px;color:var(--mut)">Belum ada panggilan tercatat. Buka beberapa halaman lalu kembali ke sini.</p>') + '</div>';
+  $('#kUji').onclick = async function () {
+    var btn = $('#kUji'); btn.disabled = true; btn.textContent = 'Mengukur...';
+    var hasil = [], cid = null;
+    try {
+      await call('getDashboard');                                  // pemanasan: panggilan pertama sering lebih lambat
+      var cs = await call('listCycles'); if (cs.length) cid = cs[0].ID_Siklus;
+      for (var u = 0; u < UJI_KECEPATAN.length; u++) {
+        var ak = UJI_KECEPATAN[u][0], tot = [], srv = [];
+        if (ak === 'getCycle' && !cid) continue;
+        for (var i = 0; i < 3; i++) {
+          var n0 = SPEED.length, t0 = Date.now();
+          await call(ak, ak === 'getCycle' ? { ID_Siklus: cid } : {});
+          tot.push(Date.now() - t0);
+          var e = SPEED[SPEED.length - 1]; if (SPEED.length > n0 && e && e.s != null) srv.push(e.s);
+        }
+        hasil.push({ nama: UJI_KECEPATAN[u][1], tot: median(tot), srv: median(srv) });
+      }
+    } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Ukur Sekarang'; return; }
+    var semua = median(hasil.map(function (x) { return x.tot; }));
+    var vonis = semua === null ? '' : semua < 1000 ? 'Cepat. Cache belum diperlukan.' : semua < 2500 ? 'Cukup. Cache bersifat opsional.' : 'Lambat. Cache disarankan.';
+    var teks = 'Kecepatan ChefPlan Pro (median 3 kali)\n' + hasil.map(function (x) { return x.nama + ': total ' + x.tot + ' ms' + (x.srv != null ? ', server ' + x.srv + ' ms, jaringan ' + Math.max(0, x.tot - x.srv) + ' ms' : ''); }).join('\n') + '\nKesimpulan: ' + vonis;
+    $('#kHasil').innerHTML = '<div style="overflow-x:auto;margin-top:10px"><table class="tbl" style="width:100%;min-width:300px;font-size:12.5px"><tr><th align="left">Aksi</th><th>Total</th><th>Server</th><th>Jaringan</th></tr>' +
+      hasil.map(function (x) { return '<tr><td>' + esc(x.nama) + '</td><td align="center" style="white-space:nowrap">' + x.tot + ' ms</td><td align="center">' + (x.srv != null ? x.srv + ' ms' : '-') + '</td><td align="center">' + (x.srv != null ? Math.max(0, x.tot - x.srv) + ' ms' : '-') + '</td></tr>'; }).join('') + '</table></div>' +
+      '<p style="margin-top:10px"><b>' + esc(vonis) + '</b></p><textarea id="kSalin" rows="6" readonly>' + esc(teks) + '</textarea><button class="btn alt" id="kCopy">Salin Hasil</button>';
+    $('#kCopy').onclick = function () { var t = $('#kSalin'); t.select(); try { document.execCommand('copy'); toast('Hasil disalin.', 'ok'); } catch (e) { toast('Tekan lama pada teks lalu pilih Salin.', 'err'); } };
+    btn.disabled = false; btn.textContent = 'Ukur Lagi';
+  };
+} };
 /* ===== Tab bersama: HPP Menu | Food Cost | Harga Bahan ===== */
 function fcTabs(a) {
   return '<div class="tabs">' + [['hppmenu', 'HPP Menu'], ['foodcost', 'Food Cost'], ['hargabahan', 'Harga Bahan']].map(function (x) {
@@ -3077,6 +3185,11 @@ async function detailHPP(id) {
           perKategori: Object.keys(pk).filter(function (k) { return k !== 'Non-Protein'; }).map(function (k) { return { nama: k, jumlah: pk[k] }; }) };
       },
       getSettings: function () { return SET; },
+      getAturan: function () {
+        var b = { tim: ['Risky', 'Havid', 'Chef Berto', 'Chef Sugi', 'Tamsir'], jadwalDaging: [[1, 4], [2, 6], [3, 5], [2, 6]], dagingSesi: 'bergantian', snackHari: [2, 6], rebusanPerSarapan: 2, rebusanMinggu: 3, hariSantanSarapan: 3, bawaBulanLalu: 0.5, jarakRumpun: 3,
+          maksBahanHari: { ayam: 3, telur: 1, ikan: 2, cumi: 1, udang: 1, bebek: 1, daging: 1, hati: 1, seafood: 1, bakso: 1 }, maksBahanMinggu: { cumi: 4, udang: 5, bebek: 4 } };
+        return { nilai: b, bawaan: b, diubah: [] };
+      },
       listCycles: function () { return [CYC]; },
       getCycle: function () { return { siklus: CYC, hari: HARI, tim: TIM, validasi: [] }; },
       validateCycle: function () { return { status: 'VALID', items: [], aturan: ATURAN }; },
@@ -3147,7 +3260,7 @@ async function detailHPP(id) {
     };
     return { fn: FN };
   })();
-  var DEMO_TULIS = ['saveSettings', 'saveMenu', 'toggleMenu', 'hapusMenu', 'saveBahan', 'saveResepDetail', 'deleteResepDetail', 'generateRotation', 'saveDraft', 'setCycleStatus', 'editSlot', 'toggleLockSlot', 'setPic', 'hapusSiklus', 'saveHargaBahan', 'saveBudget', 'saveHPPSetting'];
+  var DEMO_TULIS = ['saveAturan', 'resetAturan', 'saveSettings', 'saveMenu', 'toggleMenu', 'hapusMenu', 'saveBahan', 'saveResepDetail', 'deleteResepDetail', 'generateRotation', 'saveDraft', 'setCycleStatus', 'editSlot', 'toggleLockSlot', 'setPic', 'hapusSiklus', 'saveHargaBahan', 'saveBudget', 'saveHPPSetting'];
   var DEMO_EKSPOR = ['exportRencanaBahan', 'exportFile', 'exportFoodCost', 'exportHPPMenu'];
   function demoCall(action, payload) {
     return new Promise(function (res, rej) {
@@ -3172,7 +3285,9 @@ async function detailHPP(id) {
   window.call = function (action, payload) {
     var c = cfg();
     if (!c) return demoCall(action, payload);
+    var t0 = Date.now();
     return kirim(c, action, payload).then(function (r) {
+      catat(action, Date.now() - t0, r && r.ms, !!(r && r.ok));
       if (r && r.ok) return r.data;
       if (r && /Token/i.test(r.error || '')) setTimeout(function () { bukaKoneksi('Token ditolak server. Periksa lagi.'); }, 50);
       throw new Error(r ? r.error : 'Tidak ada respons dari server.');
