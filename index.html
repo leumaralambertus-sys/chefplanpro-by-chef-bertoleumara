@@ -2943,13 +2943,22 @@ PAGES.kecepatan = { title: 'Ukur Kecepatan', tab: 'lainnya', async render(v) {
   var log = (typeof SPEED !== 'undefined' ? SPEED : []).slice(-12).reverse();
   v.innerHTML = '<div class="card"><h3>Ukur Kecepatan</h3><p style="font-size:13px;color:var(--mut)">Mengukur berapa lama aplikasi menunggu database. Tekan tombol, tunggu sekitar 20 detik, lalu kirim hasilnya ke saya. Dari angka ini kita putuskan perlu cache atau tidak.</p>' +
     '<button class="btn" id="kUji">Ukur Sekarang</button><div id="kHasil"></div></div>' +
+    '<div class="card"><h3>Segarkan Data</h3><p style="font-size:13px;color:var(--mut)">Layar yang hanya membaca memakai cache selama 15 menit supaya cepat. Data yang Anda ubah lewat aplikasi langsung terlihat. Bila Anda mengubah data <b>langsung di Google Sheets</b>, tekan tombol ini agar aplikasi membaca ulang.</p><button class="btn alt" id="kSegar">Segarkan Data</button></div>' + +
     '<div class="card"><h3>Panggilan terakhir</h3>' + (log.length ? '<ul class="list">' + log.map(function (x) { return '<li><b>' + esc(x.a) + '</b> · total ' + x.t + ' ms' + (x.s != null ? ' · server ' + x.s + ' ms' : '') + (x.ok === false ? ' · gagal' : '') + '</li>'; }).join('') + '</ul>' : '<p style="font-size:13px;color:var(--mut)">Belum ada panggilan tercatat. Buka beberapa halaman lalu kembali ke sini.</p>') + '</div>';
+  $('#kSegar').onclick = async function () { var r = await run(function () { return call('segarkanCache'); }, 'Menyegarkan...'); if (r) toast('Data disegarkan. Layar berikutnya dibaca ulang dari Google Sheets.', 'ok'); };
   $('#kUji').onclick = async function () {
     var btn = $('#kUji'); btn.disabled = true; btn.textContent = 'Mengukur...';
-    var hasil = [], cid = null;
+    var hasil = [], dingin = [], cid = null, ukurSekali = async function (nama, ak, pl) {
+      var n0 = SPEED.length, t0 = Date.now(); await call(ak, pl || {});
+      var e = SPEED[SPEED.length - 1];
+      dingin.push({ nama: nama, tot: Date.now() - t0, srv: (SPEED.length > n0 && e && typeof e.s === 'number') ? e.s : null });
+    };
     try {
-      await call('getDashboard');                                  // pemanasan: panggilan pertama sering lebih lambat
+      var kosong = true; try { await call('segarkanCache'); } catch (e) { kosong = false; }   // cache dikosongkan: pengukuran pertama = tanpa cache
+      if (kosong) await ukurSekali('Beranda, cache kosong', 'getDashboard');
       var cs = await call('listCycles'); if (cs.length) cid = cs[0].ID_Siklus;
+      if (kosong && cid) await ukurSekali('Buka rotasi, cache kosong', 'getCycle', { ID_Siklus: cid });
+      await call('getDashboard');                                  // pemanasan sebelum 3 kali ukur
       for (var u = 0; u < UJI_KECEPATAN.length; u++) {
         var ak = UJI_KECEPATAN[u][0], tot = [], srv = [];
         if (ak === 'getCycle' && !cid) continue;
@@ -2963,11 +2972,14 @@ PAGES.kecepatan = { title: 'Ukur Kecepatan', tab: 'lainnya', async render(v) {
       }
     } catch (e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = 'Ukur Sekarang'; return; }
     var prof = null; try { prof = await call('getProfilData'); } catch (e) { }
-    var semua = median(hasil.map(function (x) { return x.tot; }));
-    var vonis = semua === null ? '' : semua < 1000 ? 'Cepat. Cache belum diperlukan.' : semua < 2500 ? 'Cukup. Cache bersifat opsional.' : 'Lambat. Cache disarankan.';
-    var teks = 'Kecepatan ChefPlan Pro (median 3 kali)\n' + hasil.map(function (x) { return x.nama + ': total ' + x.tot + ' ms' + (x.srv != null ? ', server ' + x.srv + ' ms, jaringan ' + Math.max(0, x.tot - x.srv) + ' ms' : ''); }).join('\n') + '\nKesimpulan: ' + vonis + (prof ? '\nUkuran sheet (baris, waktu baca): ' + prof.slice(0, 6).map(function (x) { return x.Sheet + ' ' + x.Baris + ' baris ' + x.ms + ' ms'; }).join('; ') : '');
+    var berat = hasil.filter(function (x) { return x.nama === 'Beranda' || x.nama === 'Buka rotasi'; }).map(function (x) { return x.srv != null ? x.srv : x.tot; });
+    var semua = median(berat);
+    var vonis = semua === null ? '' : semua < 800 ? 'Cepat. Layar berat dilayani server dalam ' + semua + ' ms.' : semua < 2000 ? 'Cukup. Layar berat ' + semua + ' ms di server.' : 'Lambat. Layar berat ' + semua + ' ms di server.';
+    vonis += ' (Waktu jaringan sekitar 2 detik per panggilan adalah bawaan Google Apps Script dan tidak dihitung.)';
+    var teks = 'Kecepatan ChefPlan Pro (median 3 kali)\n' + hasil.map(function (x) { return x.nama + ': total ' + x.tot + ' ms' + (x.srv != null ? ', server ' + x.srv + ' ms, jaringan ' + Math.max(0, x.tot - x.srv) + ' ms' : ''); }).join('\n') + (dingin.length ? '\nTanpa cache (pertama kali): ' + dingin.map(function (x) { return x.nama + ' total ' + x.tot + ' ms' + (x.srv != null ? ', server ' + x.srv + ' ms' : ''); }).join('; ') : '') + '\nKesimpulan: ' + vonis + (prof ? '\nUkuran sheet (baris, waktu baca): ' + prof.slice(0, 6).map(function (x) { return x.Sheet + ' ' + x.Baris + ' baris ' + x.ms + ' ms'; }).join('; ') : '');
     $('#kHasil').innerHTML = '<div style="overflow-x:auto;margin-top:10px"><table class="tbl" style="width:100%;min-width:300px;font-size:12.5px"><tr><th align="left">Aksi</th><th>Total</th><th>Server</th><th>Jaringan</th></tr>' +
       hasil.map(function (x) { return '<tr><td>' + esc(x.nama) + '</td><td align="center" style="white-space:nowrap">' + x.tot + ' ms</td><td align="center">' + (x.srv != null ? x.srv + ' ms' : '-') + '</td><td align="center">' + (x.srv != null ? Math.max(0, x.tot - x.srv) + ' ms' : '-') + '</td></tr>'; }).join('') + '</table></div>' +
+      (dingin.length ? '<h3 style="margin-top:12px">Tanpa cache (pertama kali)</h3><ul class="list">' + dingin.map(function (x) { return '<li><b>' + esc(x.nama) + '</b> · total ' + x.tot + ' ms' + (x.srv != null ? ' · server ' + x.srv + ' ms' : '') + '</li>'; }).join('') + '</ul>' : '') +
       (prof ? '<h3 style="margin-top:12px">Sheet terberat</h3><ul class="list">' + prof.slice(0, 5).map(function (x) { return '<li><b>' + esc(x.Sheet) + '</b> · ' + x.Baris + ' baris · ' + x.ms + ' ms</li>'; }).join('') + '</ul>' : '') +
       '<p style="margin-top:10px"><b>' + esc(vonis) + '</b></p><textarea id="kSalin" rows="6" readonly>' + esc(teks) + '</textarea><button class="btn alt" id="kCopy">Salin Hasil</button>';
     $('#kCopy').onclick = function () { var t = $('#kSalin'); t.select(); try { document.execCommand('copy'); toast('Hasil disalin.', 'ok'); } catch (e) { toast('Tekan lama pada teks lalu pilih Salin.', 'err'); } };
