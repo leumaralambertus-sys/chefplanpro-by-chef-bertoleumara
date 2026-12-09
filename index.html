@@ -131,6 +131,12 @@ input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;ac
 .wrap table.rot th:first-child{background:var(--royal);z-index:3}
 .wrap table.rot tr:nth-child(even) td:first-child{background:var(--cloud)}
 .wrap table.rot tr.sun td:first-child{background:var(--sun)}
+
+.lp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}.lp-kop{text-align:center;margin-bottom:6px}.lp-kop b{font-size:17px}.lp-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-bottom:8px}
+.lp-tbl{width:100%;min-width:0;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lp-tbl th,.lp-tbl td{border:1px solid #9aa7b8;padding:5px 6px;text-align:left;vertical-align:top}.lp-sesi{background:#123F8C;color:#fff;font-size:13.5px}.lp-tbl thead tr+tr th{background:#e8edf5;color:#12263f}.lp-cek{text-align:center;font-size:17px}.lp-bhn{font-size:11.5px;line-height:1.5}
+.lp-ttd{display:flex;justify-content:space-around;text-align:center;margin-top:18px;font-size:12.5px}
+@media screen and (max-width:600px){.lp{padding:8px}.lp-tbl{font-size:12px}.lp-bhn{min-width:120px}.lp-tbl td:nth-child(2){min-width:76px}.lp-tbl thead tr+tr th:last-child,.lp-tbl td:last-child:not([colspan]){display:none}.lp-bhn{word-break:break-word}.lp-tbl td,.lp-tbl th{padding:4px}}
+@media print{@page{size:A4 portrait;margin:10mm}html,body,#app{height:auto!important;overflow:visible!important;background:#fff!important}#app>header,#nav,.noprint,#demoBar,#toast,#load,#sheetBg{display:none!important}main#view{overflow:visible!important;padding:0!important}.lp{border:0;padding:0;margin:0}.lp-tbl{break-inside:auto}.lp-tbl tr{break-inside:avoid}.lp-sesi,.lp-tbl thead tr+tr th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.lp-tbl thead tr+tr th:last-child{display:table-cell!important}.lp-tbl td:last-child:not([colspan]){display:table-cell!important}}
 @media (min-width:900px){main{padding-left:calc((100% - 960px)/2);padding-right:calc((100% - 960px)/2)}nav{justify-content:center}nav button{flex:0 1 150px}}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
 th{background:var(--royal);color:#fff;padding:9px 6px;text-align:left;position:sticky;top:0;font-weight:600}
@@ -2260,21 +2266,63 @@ async function ensureCycle() { if (!S.cid) { var c = await call('listCycles'); i
 
 /* ===== Database Menu ===== */
 PAGES.menu = { title: 'Database Menu', tab: 'lainnya', async render(v) {
-  var all = await call('listMenu', {});
+  var all = await call('listMenu', {}), dipakai = {}, pilih = {}, modePilih = false;
+  try { dipakai = await call('menuDipakai'); } catch (e) { dipakai = {}; }
   v.innerHTML = '<input id="mq" placeholder="🔍 Cari masakan...">' +
     '<div class="row2" style="margin-top:8px">' + sel('mk', '', [['', 'Semua kategori']].concat(KATS), '') + sel('mm', '', [['', 'Semua metode']].concat(uniq(all, 'Metode_Masak')), '') + '</div>' +
     '<div style="margin-top:8px">' + sel('mj', '', [['', 'Semua jenis hidangan']].concat(uniq(all, 'Jenis_Hidangan')), '') + '</div>' +
-    '<button class="btn" id="mAdd">+ Tambah Masakan</button><div class="card" id="mList" style="margin-top:12px;padding:6px 10px"></div>';
-  function draw() {
+    '<div class="row2"><button class="btn" id="mAdd">+ Tambah Masakan</button><button class="btn alt" id="mPil">🗑 Pilih &amp; Hapus</button></div>' +
+    '<div id="mBar"></div><div class="card" id="mList" style="margin-top:12px;padding:6px 10px"></div>';
+  function tersaring() {
     var q = gv('mq').toLowerCase(), k = gv('mk'), m = gv('mm'), j = gv('mj');
-    var f = all.filter(function (x) { return (!q || x.Nama.toLowerCase().indexOf(q) >= 0) && (!k || x.Kategori_Protein === k) && (!m || x.Metode_Masak === m) && (!j || x.Jenis_Hidangan === j); });
+    return all.filter(function (x) { return (!q || x.Nama.toLowerCase().indexOf(q) >= 0) && (!k || x.Kategori_Protein === k) && (!m || x.Metode_Masak === m) && (!j || x.Jenis_Hidangan === j); });
+  }
+  function bar() {
+    var n = Object.keys(pilih).length;
+    $('#mBar').innerHTML = modePilih ? '<div class="card" style="margin-top:8px"><small>Centang menu yang tidak diminati. Menu yang masih dipakai di rotasi tidak bisa dihapus (ditandai "dipakai"); gunakan Nonaktifkan untuk itu.</small>' +
+      '<div class="row2"><button class="btn alt sm" id="mAll">Pilih semua yang bisa dihapus</button><button class="btn alt sm" id="mNone">Kosongkan pilihan</button></div>' +
+      '<div class="row2"><button class="btn bad" id="mHapus"' + (n ? '' : ' disabled') + '>Hapus ' + n + ' menu</button><button class="btn alt" id="mBatal">Selesai</button></div></div>' : '';
+    if (!modePilih) return;
+    $('#mAll').onclick = function () { tersaring().forEach(function (x) { if (!dipakai[x.ID_Masakan]) pilih[x.ID_Masakan] = 1; }); draw(); };
+    $('#mNone').onclick = function () { pilih = {}; draw(); };
+    $('#mBatal').onclick = function () { modePilih = false; pilih = {}; $('#mPil').textContent = '🗑 Pilih & Hapus'; draw(); };
+    $('#mHapus').onclick = async function () {
+      var ids = Object.keys(pilih), nm = all.filter(function (x) { return pilih[x.ID_Masakan]; }).map(function (x) { return x.Nama; });
+      if (!ids.length) return;
+      if (!(await confirmBox('Hapus PERMANEN ' + ids.length + ' menu beserta resepnya? Contoh: ' + nm.slice(0, 5).join(', ') + (nm.length > 5 ? ', dan ' + (nm.length - 5) + ' lainnya' : '') + '. Tindakan ini tidak bisa dibatalkan.'))) return;
+      var r = await run(function () { return call('hapusMenuBanyak', { ids: ids }); }, 'Menghapus ' + ids.length + ' menu...');
+      if (r) { S.menu = null; S.kd = null; toast(r.dihapus + ' menu dihapus.' + (r.dilewati.length ? ' ' + r.dilewati.length + ' dilewati karena masih dipakai atau menu wajib.' : ''), r.dihapus ? 'ok' : 'err'); go('menu', null, true); }
+    };
+  }
+  function draw() {
+    var f = tersaring();
     $('#mList').innerHTML = f.length ? f.map(function (x) {
-      return '<div class="menuitem" data-id="' + esc(x.ID_Masakan) + '"><i>🍽️</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc([x.Kategori_Protein, x.Jenis_Hidangan, x.Metode_Masak].filter(Boolean).join(' · ')) + '</small></div>' + (x.Aktif ? '' : '<span class="badge">Nonaktif</span>') + '</div>';
+      var id = x.ID_Masakan, pk = dipakai[id];
+      var kiri = modePilih ? (pk ? '<span style="width:26px"></span>' : '<input type="checkbox" data-pil="' + esc(id) + '" style="width:22px;min-height:0;margin-right:8px"' + (pilih[id] ? ' checked' : '') + '>') : '';
+      var kanan = (x.Aktif ? '' : '<span class="badge">Nonaktif</span>') + (pk ? ' <span class="badge" title="Masih dipakai di rotasi">dipakai ' + pk + ' rotasi</span>' : (modePilih ? '' : ' <button type="button" class="btn alt sm" data-del="' + esc(id) + '" style="width:auto;min-height:36px;padding:4px 10px;margin:0" aria-label="Hapus menu">🗑</button>'));
+      return '<div class="menuitem" data-id="' + esc(id) + '">' + kiri + '<i>🍽️</i><div style="flex:1"><b>' + esc(x.Nama) + '</b><small>' + esc([x.Kategori_Protein, x.Jenis_Hidangan, x.Metode_Masak].filter(Boolean).join(' · ')) + '</small></div>' + kanan + '</div>';
     }).join('') : '<div class="empty">' + (all.length ? 'Tidak ada hasil.' : 'Belum ada masakan. Tekan + Tambah Masakan.') + '</div>';
-    $('#mList').querySelectorAll('[data-id]').forEach(function (e) { e.onclick = function () { formMenu(all.filter(function (x) { return x.ID_Masakan === e.dataset.id; })[0]); }; });
+    $('#mList').querySelectorAll('[data-id]').forEach(function (e) {
+      e.onclick = function (ev) {
+        if (ev.target.closest('[data-del]')) return;
+        if (modePilih) { var cb = e.querySelector('[data-pil]'); if (cb) { if (ev.target !== cb) cb.checked = !cb.checked; if (cb.checked) pilih[e.dataset.id] = 1; else delete pilih[e.dataset.id]; bar(); } return; }
+        formMenu(all.filter(function (x) { return x.ID_Masakan === e.dataset.id; })[0]);
+      };
+    });
+    $('#mList').querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = async function (ev) {
+        ev.stopPropagation();
+        var m = all.filter(function (x) { return x.ID_Masakan === b.dataset.del; })[0];
+        if (!m || !(await confirmBox('Hapus PERMANEN "' + m.Nama + '" beserta resepnya? Tindakan ini tidak bisa dibatalkan.'))) return;
+        var r = await run(function () { return call('hapusMenu', { ID_Masakan: m.ID_Masakan }); }, 'Menghapus...');
+        if (r) { S.menu = null; S.kd = null; toast('"' + r.Nama + '" dihapus.', 'ok'); go('menu', null, true); }
+      };
+    });
+    bar();
   }
   ['mq', 'mk', 'mm', 'mj'].forEach(function (i) { $('#' + i).oninput = draw; });
   $('#mAdd').onclick = function () { formMenu(null); };
+  $('#mPil').onclick = function () { modePilih = !modePilih; pilih = {}; this.textContent = modePilih ? '✖ Tutup Mode Hapus' : '🗑 Pilih & Hapus'; draw(); };
   draw();
 } };
 var JENIS_LIST = ['Lauk', 'Sayur', 'Pendamping', 'Sup/Kuah', 'Rebusan', 'Karbohidrat', 'Pelengkap', 'Snack', 'Sambal', 'Dessert'];
@@ -2420,8 +2468,24 @@ function opsi3Hari(c) {
 }
 function teksRekap(d) {
   var t = 'KEBUTUHAN BAHAN — ' + d.siklus.Nama + '\nPeriode ' + fmtD(d.dari) + ' – ' + fmtD(d.sampai) + '\n(' + d.porsi + ' porsi, sudah termasuk buffer ' + d.bufferPersen + '%)\n';
-  d.rekap.forEach(function (g) { t += '\n*' + g.kategori.toUpperCase() + '*\n'; g.bahan.forEach(function (b) { t += '- ' + b.Nama + ': ' + b.Jumlah.toLocaleString('id-ID') + ' ' + b.Satuan + '\n'; }); });
+  (S.bgrp === 'supplier' && d.rekapSupplier ? d.rekapSupplier.map(function (g) { return { kategori: g.supplier, bahan: g.bahan }; }) : d.rekap).forEach(function (g) { t += '\n*' + g.kategori.toUpperCase() + '*\n'; g.bahan.forEach(function (b) { t += '- ' + b.Nama + ': ' + b.Jumlah.toLocaleString('id-ID') + ' ' + b.Satuan + '\n'; }); });
   return t + '\nRincian per hari dan per menu ada di file PDF/Excel.';
+}
+function rekapHtml(d) {
+  var sup = S.bgrp === 'supplier' && d.rekapSupplier;
+  var grup = sup ? d.rekapSupplier.map(function (g) { return { k: g.supplier, bahan: g.bahan }; }) : d.rekap.map(function (g) { return { k: g.kategori, bahan: g.bahan }; });
+  return '<div class="tabs"><button data-g="kategori" class="' + (sup ? '' : 'on') + '">Per Kategori</button><button data-g="supplier" class="' + (sup ? 'on' : '') + '">Per Supplier</button></div>' +
+    (sup && d.rekapSupplier.some(function (g) { return g.supplier === 'Belum ada supplier'; }) ? '<div class="note" style="font-size:13px">Bahan di grup "Belum ada supplier" belum diisi suppliernya. Isi di Lainnya → Database Bahan.</div>' : '') +
+    grup.map(function (g) {
+      return '<div style="margin-top:8px"><b style="color:var(--blue)">' + esc(g.k) + '</b>' + g.bahan.map(function (b) {
+        return '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0"><span>' + esc(b.Nama) + (sup && b.Kategori ? ' <small style="color:var(--mut)">' + esc(b.Kategori) + '</small>' : '') + '</span><b>' + b.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Satuan) + '</b></div>';
+      }).join('') + '</div>';
+    }).join('');
+}
+function bindRekap(d) {
+  document.querySelectorAll('#blRekap .tabs [data-g]').forEach(function (b) {
+    b.onclick = function () { S.bgrp = b.dataset.g; $('#blRekap').innerHTML = rekapHtml(d); bindRekap(d); };
+  });
 }
 PAGES.bahan = { title: 'Kebutuhan Bahan', async render(v) {
   var cs = await call('listCycles');
@@ -2441,11 +2505,7 @@ PAGES.bahan = { title: 'Kebutuhan Bahan', async render(v) {
     if (d.tanpaGramasi.length) h += '<div class="card note warn" style="font-size:13px"><b>Gramasi belum lengkap</b><br>' + d.tanpaGramasi.length + ' menu belum punya resep: ' + d.tanpaGramasi.slice(0, 6).map(esc).join(', ') + '. Isi di tab Resep.</div>';
     h += '<div class="card"><b>' + esc(d.siklus.Nama) + '</b><br><small>' + fmtD(d.dari) + ' – ' + fmtD(d.sampai) + ' · ' + d.porsi + ' porsi per sesi · termasuk buffer ' + d.bufferPersen + '% · nasi putih ikut dihitung di lunch dan dinner</small>' +
       '<div class="row2"><button class="btn sm" id="blPdf">PDF</button><button class="btn alt sm" id="blXls">Excel</button></div><div class="row2"><button class="btn alt sm" id="blCp">Salin Teks</button><button class="btn alt sm" id="blWa">WhatsApp</button></div><div id="blFile"></div></div>';
-    h += '<div class="card"><h3>Rekap untuk Supplier</h3>' + d.rekap.map(function (g) {
-      return '<div style="margin-top:8px"><b style="color:var(--blue)">' + esc(g.kategori) + '</b>' + g.bahan.map(function (b) {
-        return '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0"><span>' + esc(b.Nama) + '</span><b>' + b.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Satuan) + '</b></div>';
-      }).join('') + '</div>';
-    }).join('') + '</div><h3 style="margin:14px 2px 6px;color:var(--navy)">Rincian per Hari dan per Menu</h3>';
+    h += '<div class="card"><h3>Rekap Belanja</h3><div id="blRekap">' + rekapHtml(d) + '</div></div><h3 style="margin:14px 2px 6px;color:var(--navy)">Rincian per Hari dan per Menu</h3>';
     h += d.hari.map(function (hr, i) {
       return '<details class="card" ' + (i === 0 ? 'open' : '') + '><summary style="font-weight:700;color:var(--navy)">' + esc(hr.Hari) + ', ' + fmtD(hr.Tanggal) + '</summary>' + hr.sesi.map(function (se) {
         return '<div class="meal"><h4>' + esc(se.nama) + '</h4>' + se.menu.map(function (m) {
@@ -2455,8 +2515,9 @@ PAGES.bahan = { title: 'Kebutuhan Bahan', async render(v) {
       }).join('') + '</details>';
     }).join('');
     $('#blRes').innerHTML = h;
+    bindRekap(d);
     var ekspor = async function (f) {
-      var r = await run(function () { return call('exportRencanaBahan', Object.assign({ ID_Siklus: S.bsid, format: f }, S.bper)); }, 'Membuat file...');
+      var r = await run(function () { return call('exportRencanaBahan', Object.assign({ ID_Siklus: S.bsid, format: f, kelompok: S.bgrp || 'kategori' }, S.bper)); }, 'Membuat file...');
       if (r) $('#blFile').innerHTML = '<div class="note ok" style="margin-top:8px;margin-bottom:0"><b>File siap ✅</b><br><small>' + esc(r.nama) + ' (folder Drive “ChefPlan Pro Export”)</small><a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="' + esc(r.url) + '">Buka File</a></div>';
     };
     $('#blPdf').onclick = function () { ekspor('pdf'); };
@@ -2564,7 +2625,7 @@ openDay = async function (tgl) {
   var d = S.data.hari.filter(function (x) { return x.Tanggal === tgl; })[0], kd = await run(kandidat);
   if (!d || !kd) return;
   var kolam = { P: 'lauk', V: 'sayur', D: 'pendamping', R: 'rebusan', K: 'karbo', N: 'snack' }, dis = S.cycle.Status === 'Disetujui';
-  var h = '<h3>' + esc(d.Hari) + ', ' + fmtD(tgl) + '</h3><p>' + badge(d.Status) + (dis ? ' <small>Siklus disetujui — buka kunci untuk mengubah.</small>' : '') + '</p>';
+  var h = '<h3>' + esc(d.Hari) + ', ' + fmtD(tgl) + '</h3><p>' + badge(d.Status) + (dis ? ' <small>Siklus disetujui — buka kunci untuk mengubah.</small>' : '') + '</p><div id="cekBox"></div>';
   MEALS4.forEach(function (meal, mi) {
     var items = d[meal];
     if (!items.length) return;
@@ -2573,6 +2634,7 @@ openDay = async function (tgl) {
     items.forEach(function (x) {
       var c = x.Slot.charAt(0), off = dis || x.Terkunci || c === 'F';
       var pool = (kd[kolam[c]] || []).filter(function (o) { return c !== 'P' ? true : (meal === 'Sarapan' ? ['Ayam', 'Telur'].indexOf(o.Kategori) >= 0 : o.Kelompok === x.Kelompok); });
+      pool = pool.slice().sort(function (a, b) { return String(a.Nama).localeCompare(String(b.Nama), 'id', { sensitivity: 'base' }); });   // A-Z
       var ada = pool.some(function (o) { return o.ID_Masakan === x.ID_Masakan; });
       h += '<div style="margin-top:8px"><select data-row="' + esc(x.ID_Rotasi) + '" data-awal="' + esc(x.ID_Masakan) + '" ' + (off ? 'disabled' : '') + '>' +
         (ada ? '' : '<option value="' + esc(x.ID_Masakan) + '" selected>' + esc(x.Nama) + '</option>') +
@@ -2588,14 +2650,35 @@ openDay = async function (tgl) {
   });
   if (!dis) h += '<label style="margin-top:12px"><input type="checkbox" id="picTetap" style="width:auto;min-height:0"> Jadikan PIC tetap untuk menu ini</label>';
   openSheet(h);
+  var cekNo = 0, cekT = null;
+  var cek = function () {            // periksa aturan SEBELUM menyimpan
+    clearTimeout(cekT);
+    cekT = setTimeout(async function () {
+      var ganti = [];
+      document.querySelectorAll('#sheet select[data-row]').forEach(function (s) { if (!s.disabled && s.value !== s.dataset.awal) ganti.push({ ID_Rotasi: s.dataset.row, ID_Masakan: s.value }); });
+      if (!$('#cekBox')) return;
+      if (!ganti.length) { $('#cekBox').innerHTML = ''; return; }
+      var no = ++cekNo;
+      $('#cekBox').innerHTML = '<div class="note" style="font-size:13px">Memeriksa aturan…</div>';
+      try {
+        var r = await call('cekGanti', { ID_Siklus: S.cid, ganti: ganti });
+        if (no !== cekNo || !$('#cekBox')) return;
+        var li = function (x) { return '<li>' + (x.Tanggal ? '<b>' + fmtD(x.Tanggal) + '</b> ' : '') + esc(x.Pesan) + '</li>'; };
+        $('#cekBox').innerHTML = (r.tambah.length ? '<div class="note warn" style="font-size:13px"><b>⚠ Penggantian ini melanggar aturan:</b><ul class="list">' + r.tambah.map(li).join('') + '</ul>Status rotasi menjadi <b>' + esc(r.status) + '</b>. Anda tetap boleh menyimpan.</div>'
+          : '<div class="note ok" style="font-size:13px">✓ Tidak ada pelanggaran aturan baru.</div>') +
+          (r.selesai.length ? '<div class="note ok" style="font-size:13px"><b>✓ Masalah yang selesai:</b><ul class="list">' + r.selesai.map(li).join('') + '</ul></div>' : '');
+      } catch (e) { if (no === cekNo && $('#cekBox')) $('#cekBox').innerHTML = ''; }
+    }, 350);
+  };
+  document.querySelectorAll('#sheet select[data-row]').forEach(function (sl) { sl.addEventListener('change', cek); });
   document.querySelectorAll('#sheet [data-save]').forEach(function (b) {
     b.onclick = async function () {
-      var box = b.parentNode, tetap = $('#picTetap') && $('#picTetap').checked, edits = [], last = null;
+      var box = b.parentNode, tetap = $('#picTetap') && $('#picTetap').checked, edits = [], last = null, vs = null;
       box.querySelectorAll('select[data-row]').forEach(function (s) { if (!s.disabled && s.value !== s.dataset.awal) edits.push(['editSlot', { ID_Rotasi: s.dataset.row, ID_Masakan: s.value }]); });
       box.querySelectorAll('select[data-pic]').forEach(function (s) { if (!s.disabled && s.value !== s.dataset.awalpic) edits.push(['setPic', { ID_Rotasi: s.dataset.pic, PIC: s.value, tetap: tetap }]); });
       if (!edits.length) return toast('Tidak ada perubahan.');
-      var ok = await run(async function () { for (var k = 0; k < edits.length; k++) { var r = await call(edits[k][0], edits[k][1]); last = r.cycle || r; } return true; }, 'Menyimpan...');
-      if (ok && last) { S.data = last; S.cycle = last.siklus; closeSheet(); drawRotasi(); toast('Tersimpan. Jalankan Validasi Ulang untuk memeriksa aturan.', 'ok'); }
+      var ok = await run(async function () { for (var k = 0; k < edits.length; k++) { var r = await call(edits[k][0], edits[k][1]); last = r.cycle || r; if (r.validasi) vs = r.validasi; } return true; }, 'Menyimpan...');
+      if (ok && last) { S.data = last; S.cycle = last.siklus; closeSheet(); drawRotasi(); toast(vs ? 'Tersimpan. Status rotasi: ' + vs.status + (vs.items.length ? ' (' + vs.items.length + ' catatan, buka Validasi Ulang untuk rinciannya)' : '') + '.' : 'Tersimpan. Jalankan Validasi Ulang untuk memeriksa aturan.', vs && vs.status === 'TIDAK VALID' ? 'err' : 'ok'); }
     };
   });
   document.querySelectorAll('#sheet [data-lock]').forEach(function (b) {
@@ -2695,9 +2778,10 @@ PAGES.hariini = { title: 'Menu Hari Ini', async render(v) {
     return '<div style="margin-top:8px"><b style="color:var(--blue)">' + esc(g.kategori) + '</b>' + g.bahan.map(function (b) {
       return '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0"><span>' + esc(b.Nama) + '</span><b>' + b.Jumlah.toLocaleString('id-ID') + ' ' + esc(b.Satuan) + '</b></div>';
     }).join('') + '</div>';
-  }).join('') + '<div class="row2"><button class="btn sm" id="hiPdf">PDF</button><button class="btn alt sm" id="hiWa">WhatsApp</button></div><div id="hiFile"></div></div>';
+  }).join('') + '<div class="row2"><button class="btn sm" id="hiPdf">PDF</button><button class="btn alt sm" id="hiWa">WhatsApp</button></div><button class="btn alt" id="hiProd" style="margin-top:6px">📋 Buka Lembar Produksi</button><div id="hiFile"></div></div>';
   v.innerHTML = html;
   pasang();
+  $('#hiProd').onclick = function () { S.prTgl = tgl; go('produksi'); };
   $('#hiWa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(teksHariIni(S.hiData.d, S.hiData.h)), '_blank'); };
   $('#hiPdf').onclick = async function () {
     var r = await run(function () { return call('exportRencanaBahan', { ID_Siklus: c.ID_Siklus, dari: tgl, sampai: tgl, format: 'pdf' }); }, 'Membuat file...');
@@ -2858,7 +2942,7 @@ PAGES.hargabahan = { title: 'Harga Bahan', tab: 'lainnya', async render(v) {
   PAGES.lainnya.render = async function (v) {
     await asli(v);
     var ref = v.querySelector('[data-k="dbbahan"]'), kartu = v.querySelector('.card');
-    [['hppmenu', '🧮', 'HPP Menu', 'HPP per porsi, harga jual saran, rumus otomatis'], ['foodcost', '💰', 'Food Cost', 'Biaya bahan per porsi, per hari, per siklus, dan budget'], ['hargabahan', '🏷️', 'Harga Bahan', 'Isi harga per kg / liter untuk menghitung food cost'], ['aturan', '📐', 'Aturan Rotasi', 'Tim masak, hari daging, rebusan, snack, batas bahan'], ['kecepatan', '⏱️', 'Ukur Kecepatan', 'Cek waktu tunggu database']].reverse().forEach(function (x) {
+    [['hppmenu', '🧮', 'HPP Menu', 'HPP per porsi, harga jual saran, rumus otomatis'], ['foodcost', '💰', 'Food Cost', 'Biaya bahan per porsi, per hari, per siklus, dan budget'], ['hargabahan', '🏷️', 'Harga Bahan', 'Isi harga per kg / liter untuk menghitung food cost'], ['produksi', '📋', 'Lembar Produksi', 'Cetak menu, PIC, dan bahan per hari untuk dapur'], ['aturan', '📐', 'Aturan Rotasi', 'Tim masak, hari daging, rebusan, snack, batas bahan'], ['kecepatan', '⏱️', 'Ukur Kecepatan', 'Cek waktu tunggu database']].reverse().forEach(function (x) {
       var e = document.createElement('div');
       e.className = 'menuitem';
       e.innerHTML = '<i>' + x[1] + '</i><div><b>' + x[2] + '</b><small>' + x[3] + '</small></div>';
@@ -2927,12 +3011,12 @@ PAGES.aturan = { title: 'Aturan Rotasi', tab: 'lainnya', async render(v) {
   }
   $('#aSave').onclick = async function () {
     var r = await run(function () { return call('saveAturan', { nilai: ambil() }); }, 'Menyimpan aturan...');
-    if (r) { toast('Aturan tersimpan. Berlaku untuk rotasi berikutnya.', 'ok'); go('aturan', null, true); }
+    if (r) { S.kd = null; toast('Aturan tersimpan. Berlaku untuk rotasi berikutnya.', 'ok'); go('aturan', null, true); }
   };
   $('#aReset').onclick = async function () {
     if (!(await confirmBox('Semua aturan kembali ke nilai bawaan. Rotasi yang sudah dibuat tidak berubah. Lanjutkan?'))) return;
     var r = await run(function () { return call('resetAturan'); }, 'Mengembalikan...');
-    if (r) { toast('Aturan kembali ke bawaan.', 'ok'); go('aturan', null, true); }
+    if (r) { S.kd = null; toast('Aturan kembali ke bawaan.', 'ok'); go('aturan', null, true); }
   };
 } };
 
@@ -2985,6 +3069,38 @@ PAGES.kecepatan = { title: 'Ukur Kecepatan', tab: 'lainnya', async render(v) {
     $('#kCopy').onclick = function () { var t = $('#kSalin'); t.select(); try { document.execCommand('copy'); toast('Hasil disalin.', 'ok'); } catch (e) { toast('Tekan lama pada teks lalu pilih Salin.', 'err'); } };
     btn.disabled = false; btn.textContent = 'Ukur Lagi';
   };
+} };
+
+/* ===== Lembar Produksi harian: cetak untuk dapur (menu, penanggung jawab, bahan, kotak centang) ===== */
+PAGES.produksi = { title: 'Lembar Produksi', tab: 'lainnya', async render(v) {
+  var tgl = S.prTgl || (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
+  var cs = await call('listCycles'), c = siklusUntuk(cs, tgl);
+  if (!c && cs.length) { c = cs[0]; tgl = S.prTgl && S.prTgl >= c.Tgl_Mulai ? S.prTgl : c.Tgl_Mulai; }
+  var nav = '<div class="noprint"><div class="row2"><button class="btn alt sm" id="prPrev">◀ Sebelumnya</button><button class="btn alt sm" id="prNext">Berikutnya ▶</button></div>' +
+    '<div style="margin:8px 0">' + fld('pr_t', 'Tanggal', tgl, 'date') + '</div></div>';
+  if (!c) { v.innerHTML = nav + empty('Belum ada rotasi', 'Buat rotasi dulu di Generator Rotasi.'); return; }
+  var d = await call('rencanaBahan', { ID_Siklus: c.ID_Siklus, dari: tgl, sampai: tgl }), h = d.hari[0];
+  var set = {}; try { set = await call('getSettings'); } catch (e) { }
+  var tpl = function (n) { return n.toLocaleString('id-ID'); };
+  var isi = '';
+  if (!h || !h.sesi.length) isi = empty('Menu belum tersusun', fmtD(tgl) + ' belum punya menu di siklus ' + c.Nama + '.');
+  else {
+    isi = '<div class="lp"><div class="lp-kop"><b>' + esc(set.company_name || 'Kantin') + '</b><div>LEMBAR PRODUKSI HARIAN</div></div>' +
+      '<div class="lp-meta"><span><b>' + esc(h.Hari) + ', ' + fmtD(h.Tanggal) + '</b></span><span>Siklus: ' + esc(c.Nama) + '</span><span>' + d.porsi + ' porsi per sesi (+' + d.bufferPersen + '% buffer)</span></div>' +
+      h.sesi.map(function (s) {
+        return '<table class="lp-tbl"><thead><tr><th colspan="5" class="lp-sesi">' + esc(s.nama) + (s.nama === 'Snack Box' ? '' : ' — ' + d.porsi + ' porsi') + '</th></tr>' +
+          '<tr><th style="width:24px">✓</th><th>Menu</th><th style="width:58px">PIC</th><th>Bahan yang disiapkan (total)</th><th style="width:70px">Catatan</th></tr></thead><tbody>' +
+          s.menu.map(function (m) {
+            return '<tr><td class="lp-cek">☐</td><td><b>' + esc(m.Nama) + '</b></td><td>' + esc(m.PIC || '') + '</td><td class="lp-bhn">' + (m.adaResep ? m.bahan.map(function (b) { return esc(b.Nama) + ' <b>' + tpl(b.Total.Jumlah) + ' ' + esc(b.Total.Satuan) + '</b>'; }).join(' · ') : '<i>gramasi belum ada</i>') + '</td><td></td></tr>';
+          }).join('') + '</tbody></table>';
+      }).join('') +
+      '<div class="lp-ttd"><div>Disiapkan oleh<br><br><br>( .............................. )<br><small>Chief Cook</small></div><div>Diperiksa oleh<br><br><br>( .............................. )<br><small>Quality / Supervisor</small></div></div></div>';
+  }
+  v.innerHTML = nav + (h && h.sesi.length ? '<button class="btn noprint" id="prCetak">🖨 Cetak / Simpan PDF</button><small class="noprint" style="display:block;margin:4px 0 10px;color:var(--mut)">Di HP: tekan Cetak, lalu pilih "Simpan sebagai PDF".</small>' : '') + isi;
+  $('#prPrev').onclick = function () { S.prTgl = tglPlus(tgl, -1); go('produksi', null, true); };
+  $('#prNext').onclick = function () { S.prTgl = tglPlus(tgl, 1); go('produksi', null, true); };
+  $('#pr_t').onchange = function () { if (this.value) { S.prTgl = this.value; go('produksi', null, true); } };
+  if ($('#prCetak')) $('#prCetak').onclick = function () { window.print(); };
 } };
 /* ===== Tab bersama: HPP Menu | Food Cost | Harga Bahan ===== */
 function fcTabs(a) {
@@ -3274,7 +3390,7 @@ async function detailHPP(id) {
     };
     return { fn: FN };
   })();
-  var DEMO_TULIS = ['saveAturan', 'resetAturan', 'saveSettings', 'saveMenu', 'toggleMenu', 'hapusMenu', 'saveBahan', 'saveResepDetail', 'deleteResepDetail', 'generateRotation', 'saveDraft', 'setCycleStatus', 'editSlot', 'toggleLockSlot', 'setPic', 'hapusSiklus', 'saveHargaBahan', 'saveBudget', 'saveHPPSetting'];
+  var DEMO_TULIS = ['hapusMenuBanyak', 'saveAturan', 'resetAturan', 'saveSettings', 'saveMenu', 'toggleMenu', 'hapusMenu', 'saveBahan', 'saveResepDetail', 'deleteResepDetail', 'generateRotation', 'saveDraft', 'setCycleStatus', 'editSlot', 'toggleLockSlot', 'setPic', 'hapusSiklus', 'saveHargaBahan', 'saveBudget', 'saveHPPSetting'];
   var DEMO_EKSPOR = ['exportRencanaBahan', 'exportFile', 'exportFoodCost', 'exportHPPMenu'];
   function demoCall(action, payload) {
     return new Promise(function (res, rej) {
