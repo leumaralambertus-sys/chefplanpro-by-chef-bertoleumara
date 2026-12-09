@@ -136,7 +136,7 @@ input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;ac
 .lp-tbl{width:100%;min-width:0;border-collapse:collapse;margin:8px 0;font-size:12.5px}.lp-tbl th,.lp-tbl td{border:1px solid #9aa7b8;padding:5px 6px;text-align:left;vertical-align:top}.lp-sesi{background:#123F8C;color:#fff;font-size:13.5px}.lp-tbl thead tr+tr th{background:#e8edf5;color:#12263f}.lp-cek{text-align:center;font-size:17px}.lp-bhn{font-size:11.5px;line-height:1.5}
 .lp-ttd{display:flex;justify-content:space-around;text-align:center;margin-top:18px;font-size:12.5px}
 @media screen and (max-width:600px){.lp{padding:8px}.lp-tbl{font-size:12px}.lp-bhn{min-width:120px}.lp-tbl td:nth-child(2){min-width:76px}.lp-tbl thead tr+tr th:last-child,.lp-tbl td:last-child:not([colspan]){display:none}.lp-bhn{word-break:break-word}.lp-tbl td,.lp-tbl th{padding:4px}}
-@media print{@page{size:A4 portrait;margin:10mm}html,body,#app{height:auto!important;overflow:visible!important;background:#fff!important}#app>header,#nav,.noprint,#demoBar,#toast,#load,#sheetBg{display:none!important}main#view{overflow:visible!important;padding:0!important}.lp{border:0;padding:0;margin:0}.lp-tbl{break-inside:auto}.lp-tbl tr{break-inside:avoid}.lp-sesi,.lp-tbl thead tr+tr th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.lp-tbl thead tr+tr th:last-child{display:table-cell!important}.lp-tbl td:last-child:not([colspan]){display:table-cell!important}}
+@media print{@page{size:A4 portrait;margin:10mm}html,body,#app{height:auto!important;overflow:visible!important;background:#fff!important}#app>header,#nav,.noprint,#demoBar,#toast,#load,#sheetBg{display:none!important}main#view{overflow:visible!important;padding:0!important}.lp{border:0;padding:0;margin:0}.lp-kop{margin-bottom:2px}.lp-meta{margin-bottom:4px}.lp-tbl{margin:4px 0}.lp-tbl th,.lp-tbl td{padding:3px 5px}.lp-ttd{break-inside:avoid;margin-top:10px}.lp-tbl{break-inside:auto}.lp-tbl tr{break-inside:avoid}.lp-sesi,.lp-tbl thead tr+tr th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.lp-tbl thead tr+tr th:last-child{display:table-cell!important}.lp-tbl td:last-child:not([colspan]){display:table-cell!important}}
 @media (min-width:900px){main{padding-left:calc((100% - 960px)/2);padding-right:calc((100% - 960px)/2)}nav{justify-content:center}nav button{flex:0 1 150px}}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
 th{background:var(--royal);color:#fff;padding:9px 6px;text-align:left;position:sticky;top:0;font-weight:600}
@@ -2781,7 +2781,7 @@ PAGES.hariini = { title: 'Menu Hari Ini', async render(v) {
   }).join('') + '<div class="row2"><button class="btn sm" id="hiPdf">PDF</button><button class="btn alt sm" id="hiWa">WhatsApp</button></div><button class="btn alt" id="hiProd" style="margin-top:6px">📋 Buka Lembar Produksi</button><div id="hiFile"></div></div>';
   v.innerHTML = html;
   pasang();
-  $('#hiProd').onclick = function () { S.prTgl = tgl; go('produksi'); };
+  $('#hiProd').onclick = function () { S.prTgl = tgl; S.prSid = c.ID_Siklus; go('produksi'); };
   $('#hiWa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(teksHariIni(S.hiData.d, S.hiData.h)), '_blank'); };
   $('#hiPdf').onclick = async function () {
     var r = await run(function () { return call('exportRencanaBahan', { ID_Siklus: c.ID_Siklus, dari: tgl, sampai: tgl, format: 'pdf' }); }, 'Membuat file...');
@@ -3074,10 +3074,15 @@ PAGES.kecepatan = { title: 'Ukur Kecepatan', tab: 'lainnya', async render(v) {
 /* ===== Lembar Produksi harian: cetak untuk dapur (menu, penanggung jawab, bahan, kotak centang) ===== */
 PAGES.produksi = { title: 'Lembar Produksi', tab: 'lainnya', async render(v) {
   var tgl = S.prTgl || (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
-  var cs = await call('listCycles'), c = siklusUntuk(cs, tgl);
-  if (!c && cs.length) { c = cs[0]; tgl = S.prTgl && S.prTgl >= c.Tgl_Mulai ? S.prTgl : c.Tgl_Mulai; }
+  var cs = await call('listCycles');
+  var cocok = cs.filter(function (x) { return String(x.Tgl_Mulai) <= tgl && tgl <= akhirSiklus(x); });
+  var c = cocok.filter(function (x) { return x.ID_Siklus === S.prSid; })[0] || siklusUntuk(cs, tgl);
+  if (!c && cs.length) { c = cs[0]; cocok = [c]; tgl = S.prTgl && S.prTgl >= c.Tgl_Mulai ? S.prTgl : c.Tgl_Mulai; }
+  if (c) S.prSid = c.ID_Siklus;
+  var dibuat = function (x) { var n = Number(x.Dibuat); return n ? new Date(n).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
   var nav = '<div class="noprint"><div class="row2"><button class="btn alt sm" id="prPrev">◀ Sebelumnya</button><button class="btn alt sm" id="prNext">Berikutnya ▶</button></div>' +
-    '<div style="margin:8px 0">' + fld('pr_t', 'Tanggal', tgl, 'date') + '</div></div>';
+    '<div style="margin:8px 0">' + fld('pr_t', 'Tanggal', tgl, 'date') + '</div>' +
+    (cocok.length > 1 ? '<div class="note warn" style="font-size:13px">Ada ' + cocok.length + ' siklus yang mencakup tanggal ini. Pilih yang benar sebelum mencetak.</div>' + sel('pr_s', 'Siklus menu', cocok.map(function (x) { return [x.ID_Siklus, x.Nama + ' — ' + x.Status + ' (' + (dibuat(x) ? 'dibuat ' + dibuat(x) + ', ' : '') + 'kode ' + String(x.ID_Siklus).slice(-4) + ')']; }), c.ID_Siklus) : '') + '</div>';
   if (!c) { v.innerHTML = nav + empty('Belum ada rotasi', 'Buat rotasi dulu di Generator Rotasi.'); return; }
   var d = await call('rencanaBahan', { ID_Siklus: c.ID_Siklus, dari: tgl, sampai: tgl }), h = d.hari[0];
   var set = {}; try { set = await call('getSettings'); } catch (e) { }
@@ -3086,7 +3091,7 @@ PAGES.produksi = { title: 'Lembar Produksi', tab: 'lainnya', async render(v) {
   if (!h || !h.sesi.length) isi = empty('Menu belum tersusun', fmtD(tgl) + ' belum punya menu di siklus ' + c.Nama + '.');
   else {
     isi = '<div class="lp"><div class="lp-kop"><b>' + esc(set.company_name || 'Kantin') + '</b><div>LEMBAR PRODUKSI HARIAN</div></div>' +
-      '<div class="lp-meta"><span><b>' + esc(h.Hari) + ', ' + fmtD(h.Tanggal) + '</b></span><span>Siklus: ' + esc(c.Nama) + '</span><span>' + d.porsi + ' porsi per sesi (+' + d.bufferPersen + '% buffer)</span></div>' +
+      '<div class="lp-meta"><span><b>' + esc(h.Hari) + ', ' + fmtD(h.Tanggal) + '</b></span><span>Siklus: ' + esc(c.Nama) + ' (' + esc(c.Status) + ')</span><span>' + d.porsi + ' porsi per sesi (+' + d.bufferPersen + '% buffer)</span></div>' +
       h.sesi.map(function (s) {
         return '<table class="lp-tbl"><thead><tr><th colspan="5" class="lp-sesi">' + esc(s.nama) + (s.nama === 'Snack Box' ? '' : ' — ' + d.porsi + ' porsi') + '</th></tr>' +
           '<tr><th style="width:24px">✓</th><th>Menu</th><th style="width:58px">PIC</th><th>Bahan yang disiapkan (total)</th><th style="width:70px">Catatan</th></tr></thead><tbody>' +
@@ -3099,6 +3104,7 @@ PAGES.produksi = { title: 'Lembar Produksi', tab: 'lainnya', async render(v) {
   v.innerHTML = nav + (h && h.sesi.length ? '<button class="btn noprint" id="prCetak">🖨 Cetak / Simpan PDF</button><small class="noprint" style="display:block;margin:4px 0 10px;color:var(--mut)">Di HP: tekan Cetak, lalu pilih "Simpan sebagai PDF".</small>' : '') + isi;
   $('#prPrev').onclick = function () { S.prTgl = tglPlus(tgl, -1); go('produksi', null, true); };
   $('#prNext').onclick = function () { S.prTgl = tglPlus(tgl, 1); go('produksi', null, true); };
+  if ($('#pr_s')) $('#pr_s').onchange = function () { S.prSid = this.value; go('produksi', null, true); };
   $('#pr_t').onchange = function () { if (this.value) { S.prTgl = this.value; go('produksi', null, true); } };
   if ($('#prCetak')) $('#prCetak').onclick = function () { window.print(); };
 } };
